@@ -68,11 +68,12 @@ class PublicCategoryListView(PublicAPIMixin, generics.ListAPIView):
 
 
 # ------------------------------------------------------------------------ exam groups
-def annotated_groups(queryset, now=None, *, with_exams_only=False):
+def annotated_groups(queryset, now=None):
     """Active groups (under an active parent, if any) with what a student can see in each:
     ``exam_count`` = exams in the group plus those in its sub-groups, ``live_count`` = scheduled
-    exams running now (the routine's rule), ``child_count`` = active sub-groups."""
-    from apps.exams.models import ExamStatus
+    exams running now (the routine's rule), ``child_count`` = active sub-groups. A group with no
+    exam yet is still listed (``exam_count`` 0): clients show it as "coming soon", so an admin who
+    has just created it sees it in the app."""
     from apps.exams.selectors import listable_exams, routine_exams
 
     now = now or timezone.now()
@@ -98,15 +99,12 @@ def annotated_groups(queryset, now=None, *, with_exams_only=False):
             child_exams=count(listable_exams(), "group__parent"),
             own_live=count(live, "group"),
             child_live=count(live, "group__parent"),
-            # Only sub-groups that hold a published exam: an empty shelf is never offered.
             child_count=Coalesce(
                 Subquery(
-                    ExamGroup.objects.filter(
-                        parent=OuterRef("pk"), is_active=True, exams__status=ExamStatus.PUBLISHED
-                    )
+                    ExamGroup.objects.filter(parent=OuterRef("pk"), is_active=True)
                     .order_by()
                     .values("parent")
-                    .annotate(n=Count("pk", distinct=True))
+                    .annotate(n=Count("pk"))
                     .values("n")
                 ),
                 0,
@@ -119,7 +117,7 @@ def annotated_groups(queryset, now=None, *, with_exams_only=False):
         .select_related("category", "parent")
         .order_by("sort_order", "id")
     )
-    return rows.filter(exam_count__gt=0) if with_exams_only else rows
+    return rows
 
 
 class PublicGroupSerializer(PublicSubjectSerializer):
@@ -145,7 +143,7 @@ class PublicGroupDetailSerializer(PublicGroupSerializer):
         return self._ref(obj.parent)
 
     def get_children(self, obj) -> list:
-        rows = annotated_groups(ExamGroup.objects.filter(parent=obj), with_exams_only=True)
+        rows = annotated_groups(ExamGroup.objects.filter(parent=obj))
         return PublicGroupSerializer(rows, many=True, context=self.context).data
 
 
@@ -166,7 +164,7 @@ class PublicGroupListView(PublicAPIMixin, generics.ListAPIView):
             queryset = queryset.filter(parent__isnull=True)
         if category:
             queryset = queryset.filter(category__slug=category)
-        return annotated_groups(queryset, with_exams_only=True)
+        return annotated_groups(queryset)
 
 
 class PublicGroupDetailView(PublicAPIMixin, generics.RetrieveAPIView):

@@ -31,6 +31,13 @@ describe("GroupRows", () => {
   it("is in Bangla", () => {
     expect(html([group({ live_count: 1 })], "bn")).toContain("৩টি পরীক্ষা");
   });
+
+  it("shows a group with no exam yet as Coming soon, not as a link", () => {
+    const out = html([group({ slug: "new", name: "Bank prep", exam_count: 0 }), group()]);
+    expect(out).toContain("Coming soon");
+    expect(out).not.toContain('href="/en/group/new"');
+    expect(out).toContain('href="/en/group/bcs-prep"');
+  });
 });
 
 describe("ExamCards", () => {

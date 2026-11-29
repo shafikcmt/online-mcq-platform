@@ -54,14 +54,28 @@ export function ExamSettings({
   const set = <K extends keyof ExamDraft>(key: K, value: ExamDraft[K]) => onChange({ ...draft, [key]: value });
   const categoryId = draft.category ? Number(draft.category) : null;
   const subjectChoices = categoryId ? subjects.filter((row) => row.category === categoryId) : [];
-  // Groups of the chosen category, a sub-group shown under its parent ("Parent › Child").
-  const groupChoices = categoryId ? groups.filter((row) => row.category === categoryId) : [];
-  const groupLabel = (row: ExamGroup) => {
-    const own = name(row);
-    const parent = row.parent ? groups.find((other) => other.id === row.parent) : undefined;
-    return { lang: own.lang, text: parent ? `${name(parent).text} › ${own.text}` : own.text };
-  };
   const name = (row: { name_bn: string; name_en: string }) => localized(locale, row.name_bn, row.name_en);
+  // Groups of the chosen category: the top-level ones in "Group", the chosen group's sub-groups in
+  // "Subgroup". The exam is saved with the deepest one picked (`draft.group`).
+  const categoryGroups = categoryId ? groups.filter((row) => row.category === categoryId) : [];
+  const chosen = draft.group ? categoryGroups.find((row) => String(row.id) === draft.group) : undefined;
+  const topId = chosen ? (chosen.parent ?? chosen.id) : null;
+  const topGroups = categoryGroups.filter((row) => row.parent === null);
+  const subGroups = topId ? categoryGroups.filter((row) => row.parent === topId) : [];
+  const subId = chosen && chosen.parent !== null ? chosen.id : null;
+
+  /** Picks a group (or sub-group). A blank title comes from its name (as does one the previous pick
+   * filled in), so the admin does not type the same name twice; a title the admin wrote is kept. */
+  function pickGroup(id: number | null) {
+    const next = id ? categoryGroups.find((row) => row.id === id) : undefined;
+    const sameAsPrevious = (bn: string, en: string) => (!bn && !en) || (!!chosen && bn === chosen.name_bn && en === chosen.name_en);
+    const fill = next && sameAsPrevious(draft.title_bn.trim(), draft.title_en.trim());
+    onChange({
+      ...draft,
+      group: id ? String(id) : "",
+      ...(fill ? { title_bn: next.name_bn, title_en: next.name_en } : {}),
+    });
+  }
 
   function changeType(exam_type: ExamDraft["exam_type"]) {
     const next = { ...draft, exam_type };
@@ -144,11 +158,24 @@ export function ExamSettings({
                 })}
               </Select>
             </Field>
-            <Field id="exam-group" label={t("exam.group")} optional hint={t("exam.groupHint")} error={errors.group}>
-              <Select value={draft.group} onChange={(event) => set("group", event.target.value)} disabled={disabled || !draft.category}>
+            <Field id="exam-group" label={t("exam.group")} optional hint={t("exam.groupHint")} error={topId === null || subId === null ? errors.group : undefined}>
+              <Select value={topId ? String(topId) : ""} onChange={(event) => pickGroup(event.target.value ? Number(event.target.value) : null)} disabled={disabled || !draft.category}>
                 <option value="">{draft.category ? t("exam.noGroup") : t("questions.chooseCategoryFirst")}</option>
-                {groupChoices.map((row) => {
-                  const label = groupLabel(row);
+                {topGroups.map((row) => {
+                  const label = name(row);
+                  return (
+                    <option key={row.id} value={row.id} lang={label.lang}>
+                      {label.text}
+                    </option>
+                  );
+                })}
+              </Select>
+            </Field>
+            <Field id="exam-subgroup" label={t("exam.subgroup")} optional hint={t("exam.subgroupHint")} error={subId !== null ? errors.group : undefined}>
+              <Select value={subId ? String(subId) : ""} onChange={(event) => pickGroup(event.target.value ? Number(event.target.value) : topId)} disabled={disabled || !topId}>
+                <option value="">{topId ? (subGroups.length ? t("exam.noSubgroup") : t("exam.noSubgroupsYet")) : t("exam.chooseGroupFirst")}</option>
+                {subGroups.map((row) => {
+                  const label = name(row);
                   return (
                     <option key={row.id} value={row.id} lang={label.lang}>
                       {label.text}

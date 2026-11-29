@@ -19,6 +19,25 @@ export function GroupRow({ group }: { group: Group }) {
   const live = group.live_count > 0;
   const exams = t("category:groupExams", { count: group.exam_count, n: localizeDigits(group.exam_count, language) });
   const subs = group.child_count > 0 ? t("category:subGroups", { count: group.child_count, n: localizeDigits(group.child_count, language) }) : null;
+  // Nothing in it yet: shown (the admin sees what they just created) but not a link, like the Study
+  // section's "Coming soon" tiles. It opens by itself once an exam is published in it.
+  if (group.exam_count === 0) {
+    return (
+      <View style={[styles.row, styles.soon]} accessible accessibilityLabel={`${name}, ${t("category:soon")}`}>
+        <View style={[styles.icon, styles.soonIcon]}>
+          <FolderOpen size={22} color={colors.inkSubtle} />
+        </View>
+        <View style={styles.text}>
+          <AppText weight="semibold" numberOfLines={2} color={colors.inkMuted}>
+            {name}
+          </AppText>
+          <AppText variant="caption" weight="semibold" color={colors.warning700}>
+            {t("category:soon")}
+          </AppText>
+        </View>
+      </View>
+    );
+  }
   return (
     <Pressable
       accessibilityRole="link"
@@ -66,6 +85,8 @@ const styles = StyleSheet.create({
     borderColor: colors.lineStrong,
   },
   pressed: { backgroundColor: colors.brand50, borderColor: colors.brand600 },
+  soon: { backgroundColor: colors.canvas, borderColor: colors.line },
+  soonIcon: { backgroundColor: colors.line },
   icon: { width: 44, height: 44, borderRadius: radius.card, backgroundColor: colors.brand50, alignItems: "center", justifyContent: "center" },
   text: { flex: 1, gap: 2 },
   meta: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", columnGap: space.sm },

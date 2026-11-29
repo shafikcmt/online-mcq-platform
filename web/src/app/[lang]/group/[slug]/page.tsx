@@ -51,7 +51,7 @@ export default async function GroupPage({ params }: Props) {
   if (found.state === "missing") notFound();
 
   const { group } = found;
-  const children = group.children.filter((child) => child.exam_count > 0);
+  const children = group.children;
   const pages = await Promise.all(WHENS.map((when) => publicGet<Page<Exam>>(apiPath({ when, page: 1 }, { group: slug }), lang)));
   const rows = WHENS.flatMap((when, index) => (pages[index]?.results ?? []).map((exam) => ({ exam, when })));
   const total = pages.reduce((sum, page) => sum + (page?.count ?? 0), 0);

@@ -74,7 +74,7 @@ export default async function CategoryPage({ params }: Props) {
   // The groups of the category come first; the exams that sit in no group list under them. An older server
   // without groups answers nothing: the category then lists every exam as before.
   const groupPage = await publicGet<Page<Group>>(`groups/?category=${slug}&page_size=50`, lang);
-  const groups = (groupPage?.results ?? []).filter((group) => group.exam_count > 0);
+  const groups = groupPage?.results ?? [];
   const shelf = { ungrouped: groups.length > 0 };
   const pages = await Promise.all(WHENS.map((when) => publicGet<Page<Exam>>(apiPath({ when, category: slug, page: 1 }, shelf), lang)));
   const rows = WHENS.flatMap((when, index) => (pages[index]?.results ?? []).map((exam) => ({ exam, when })));

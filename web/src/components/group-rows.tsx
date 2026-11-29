@@ -13,6 +13,22 @@ export function GroupRows({ groups, lang, t }: { groups: Group[]; lang: Lang; t:
     <ul className="flex flex-col gap-3">
       {groups.map((group) => {
         const live = group.live_count > 0;
+        // Nothing in it yet: shown, but not a link; it opens by itself once an exam is published in it.
+        if (group.exam_count === 0) {
+          return (
+            <li key={group.slug}>
+              <div className="flex min-h-16 items-center gap-3 rounded-[1rem] border border-line bg-canvas px-4 py-3">
+                <span className="flex size-11 shrink-0 items-center justify-center rounded-card bg-line text-ink-subtle">
+                  <FolderOpen className="size-6" aria-hidden />
+                </span>
+                <span className="min-w-0 flex-1">
+                  <span className="block font-semibold break-words text-ink-muted">{tidyName(group.name)}</span>
+                  <span className="mt-0.5 block text-xs font-semibold text-warning-700">{t("category.soon")}</span>
+                </span>
+              </div>
+            </li>
+          );
+        }
         return (
           <li key={group.slug}>
             <Link

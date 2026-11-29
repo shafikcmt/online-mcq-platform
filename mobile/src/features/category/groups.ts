@@ -19,12 +19,13 @@ export type GroupDetail = Group & {
   children: Group[];
 };
 
-/** A category's top-level groups, or (with `parent`) the sub-groups of a group. Groups with nothing
- * visible yet are left out: an empty shelf is never shown. */
+/** A category's top-level groups, or (with `parent`) the sub-groups of a group. A group with no exam
+ * yet is listed too (`exam_count` 0): it shows as "Coming soon", so what the admin just created is
+ * visible in the app at once. */
 export async function fetchGroups(category: string, parent?: string): Promise<Group[]> {
   const query = `category=${encodeURIComponent(category)}${parent ? `&parent=${encodeURIComponent(parent)}` : ""}&page_size=50`;
   const data = await api<{ results: Group[] }>(`/public/groups/?${query}`);
-  return data.results.filter((group) => group.exam_count > 0);
+  return data.results;
 }
 
 export function fetchGroup(slug: string): Promise<GroupDetail> {
