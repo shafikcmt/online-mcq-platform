@@ -334,9 +334,17 @@ def _ensure_editable(exam: Exam) -> None:
 # --------------------------------------------------------------------------------------
 # Create / update / delete
 # --------------------------------------------------------------------------------------
+def _title_from_group(exam: Exam) -> None:
+    """An exam created in a group with no title of its own takes the group's name as its title (the
+    admin form fills it in too; this keeps the API and the form behaving the same)."""
+    if exam.group_id and not (exam.title_bn or "").strip() and not (exam.title_en or "").strip():
+        exam.title_bn, exam.title_en = exam.group.name_bn, exam.group.name_en
+
+
 @transaction.atomic
 def create_exam(exam: Exam, *, ctx: AuditContext, provided: set[str] | None = None) -> Exam:
     exam.status = ExamStatus.DRAFT
+    _title_from_group(exam)
     apply_type_defaults(exam, provided if provided is not None else set())
     slug_from = _validate_and_normalize(exam)
     if ctx.actor is not None:

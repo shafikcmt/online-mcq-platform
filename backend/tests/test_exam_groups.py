@@ -244,19 +244,42 @@ def test_the_public_exam_carries_its_group(subject):
     assert row["group"] == {"slug": "bcs", "name": "BCS prep"}
 
 
-def test_an_empty_group_is_not_offered_and_sub_group_counts_skip_empty_ones(subject):
+def test_a_group_with_no_exam_yet_is_still_listed_with_a_zero_count(subject):
     top = make_group(subject.category, "bcs")
     full = make_group(subject.category, "bcs-full", parent=top)
-    make_group(subject.category, "bcs-empty", parent=top)  # nothing published in it
+    make_group(subject.category, "bcs-empty", parent=top)  # nothing published in it yet
     make_group(subject.category, "lonely")  # a top-level group with nothing at all
     make_exam(subject, publish=True, group=full)
     client = APIClient()
-    assert names(client.get(PUBLIC, {"category": subject.category.slug})) == ["bcs"]
-    row = client.get(PUBLIC, {"category": subject.category.slug}).json()["results"][0]
-    assert row["child_count"] == 1 and row["exam_count"] == 1
-    assert [child["slug"] for child in client.get(f"{PUBLIC}bcs/").json()["children"]] == [
-        "bcs-full"
-    ]
+    rows = {
+        row["slug"]: row
+        for row in client.get(PUBLIC, {"category": subject.category.slug}).json()["results"]
+    }
+    assert set(rows) == {"bcs", "lonely"}
+    assert rows["bcs"]["exam_count"] == 1 and rows["bcs"]["child_count"] == 2
+    assert rows["lonely"]["exam_count"] == 0 and rows["lonely"]["child_count"] == 0
+    children = client.get(f"{PUBLIC}bcs/").json()["children"]
+    assert {child["slug"]: child["exam_count"] for child in children} == {
+        "bcs-full": 1,
+        "bcs-empty": 0,
+    }
+
+
+def test_an_exam_made_without_a_title_takes_its_group_name(api, subject):
+    group = make_group(
+        subject.category, "bcs-180", name_bn="একশত আশি দিনে বিসিএস প্রস্তুতি", name_en="180-day BCS"
+    )
+    data = api_payload(subject, group=group.pk)
+    data.pop("title_bn"), data.pop("title_en")
+    response = api.post("/api/v1/admin/exams/", data, format="json")
+    assert response.status_code == 201, response.content
+    assert response.json()["title_bn"] == "একশত আশি দিনে বিসিএস প্রস্তুতি"
+    assert response.json()["title_en"] == "180-day BCS"
+    # a title the admin typed is never replaced
+    kept = api.post(
+        "/api/v1/admin/exams/", api_payload(subject, group=group.pk), format="json"
+    ).json()
+    assert kept["title_en"] == "Physics Model Test"
 
 
 # --------------------------------------------------------------------------------------

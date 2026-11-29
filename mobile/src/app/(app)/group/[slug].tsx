@@ -42,7 +42,7 @@ export default function GroupScreen() {
 
   const rows: ExamCardItem[] = data ? (["open", "upcoming", "ended"] as const).flatMap((when) => data[when].results.map((exam) => ({ exam, when }))) : [];
   const examTotal = data ? data.open.count + data.upcoming.count + data.ended.count : 0;
-  const children = (data?.group.children ?? []).filter((child) => child.exam_count > 0);
+  const children = data?.group.children ?? [];
   const name = tidyName(data?.group.name || params.name || "") || t("exams:title");
   const category = data?.group.category;
   const parent = data?.group.parent;

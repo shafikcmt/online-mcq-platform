@@ -25,14 +25,19 @@ Category ──┬─ Group ──┬─ Sub-group ── exams
   is running now), then the exams that sit in no group. A category with no groups looks exactly as before.
 - **A group** lists its sub-groups, then its own exams (running first, then upcoming, then past ones marked "Archived"),
   then the shortcuts (Archive, Results, Routine, Study).
-- **Empty shelves are never shown:** a group (or sub-group) appears only when a published exam is in it or below it.
+- **A group with no exam yet is still shown**, dimmed and marked "Coming soon" (not a link), so what an admin has just
+  created is visible in the app and the website at once; it opens by itself when an exam is published in it.
 - Switching a group off hides it; its exams do not vanish, they list directly under the category.
 
 ## Admin
 
 - Admin Panel → **Exam groups**: create, rename, order (sort order), switch on/off, delete. A group that still has exams or
   sub-groups cannot be deleted (409); move or deactivate instead.
-- Exam form → **Group** (only the chosen category's groups are offered; a sub-group is shown as "Parent › Child").
+- Exam form → **Group**, then **Subgroup**: the Group list holds the chosen category's top-level groups, the Subgroup list
+  only the chosen group's subgroups. The exam sits in the deepest one picked (stored in `exam.group`).
+- **The exam title comes from the name:** picking a group or subgroup fills a blank title (Bangla and English) with its
+  name; a title the admin typed is never replaced, and a title that an earlier pick filled follows the next pick. The API
+  does the same when an exam is created in a group with no title.
 - Changing the category of an exam clears its group.
 - Every change is audited (`group.create`, `group.update`, `group.delete`; the exam's group id is in the exam's audit).
 

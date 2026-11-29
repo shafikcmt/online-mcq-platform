@@ -364,6 +364,16 @@ describe("Category screen and the exam's shortcuts", () => {
       expect(screen.getByRole("link", { name: /Study materials \(2\)/ })).toBeOnTheScreen();
     });
 
+    test("a group with no exam yet shows as Coming soon (not a link); a group with exams opens", async () => {
+      await signedIn(
+        { "GET /public/groups/": list([groupRow(), groupRow({ slug: "bank", name: "Bank prep", exam_count: 0, live_count: 0, child_count: 0 })]), "GET /exams/": page([]) },
+        "/category/hsc?name=HSC",
+      );
+      expect(await screen.findByRole("link", { name: /52nd BCS preparation/ })).toBeOnTheScreen();
+      expect(screen.getByLabelText("Bank prep, Coming soon")).toBeOnTheScreen();
+      expect(screen.queryByRole("link", { name: /Bank prep/ })).toBeNull();
+    });
+
     test("an empty group says so, and a failed groups request leaves the category as it was", async () => {
       await signedIn({ "GET /public/groups/empty/": { status: 200, body: { ...groupRow({ slug: "empty", exam_count: 0, live_count: 0, child_count: 0 }), category: { slug: "hsc", name: "HSC" }, parent: null, children: [] } }, "GET /exams/": page([]) }, "/group/empty?name=Empty");
       expect(await screen.findByText("No exams in this group yet. Check back soon.")).toBeOnTheScreen();

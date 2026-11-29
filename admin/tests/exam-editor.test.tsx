@@ -13,7 +13,7 @@ vi.mock("@/components/exams/exam-sample-participants", () => ({ ExamSamplePartic
 
 import { ExamEditor } from "@/components/exams/exam-editor";
 
-import { apiError, category, exam, examRow, findToast, json, mockApi, page, question, renderPanel, subject } from "./content-helpers";
+import { apiError, category, exam, examRow, findToast, group, json, mockApi, page, question, renderPanel, subject } from "./content-helpers";
 
 const lookups = { categories: [category()], subjects: [subject()], lookupTruncated: false };
 const rows = [examRow(1, 0), examRow(2, 1)];
@@ -75,6 +75,52 @@ describe("ExamEditor — create", () => {
     expect(screen.getByLabelText(/^Category/)).toHaveAttribute("aria-invalid", "true");
     expect(screen.getByText("Please correct the highlighted fields.")).toBeInTheDocument();
     expect(router.push).not.toHaveBeenCalled();
+  });
+});
+
+describe("ExamEditor — group and subgroup", () => {
+  const bcs = group({ id: 30, name_en: "New BCS prep", name_bn: "নতুনদের বিসিএস প্রস্তুতি", slug: "bcs-new" });
+  const other = group({ id: 31, name_en: "Bank prep", name_bn: "ব্যাংক প্রস্তুতি", slug: "bank" });
+  const days = group({ id: 32, parent: 30, name_en: "180-day BCS", name_bn: "একশত আশি দিনে বিসিএস প্রস্তুতি", slug: "d180" });
+  const free = group({ id: 33, parent: 30, name_en: "Free model test", name_bn: "ফ্রি মডেল টেস্ট", slug: "free" });
+  const withGroups = { ...lookups, groups: [bcs, other, days, free] };
+
+  it("lists only the top-level groups, then only the chosen group's subgroups", () => {
+    renderPanel(<ExamEditor exam={null} questions={[]} {...withGroups} initialCategory={1} />);
+    const groupSelect = screen.getByLabelText(/^Group/);
+    const subgroup = screen.getByLabelText(/^Subgroup/);
+    expect(within(groupSelect).getAllByRole("option").map((o) => o.textContent)).toEqual(["No group (listed directly under the category)", "New BCS prep", "Bank prep"]);
+    expect(subgroup).toBeDisabled();
+    fireEvent.change(groupSelect, { target: { value: "30" } });
+    expect(within(subgroup).getAllByRole("option").map((o) => o.textContent)).toEqual(["No subgroup (directly in the group)", "180-day BCS", "Free model test"]);
+    fireEvent.change(groupSelect, { target: { value: "31" } });
+    expect(within(subgroup).getAllByRole("option").map((o) => o.textContent)).toEqual(["This group has no subgroups yet"]);
+  });
+
+  it("a blank title is filled from the chosen subgroup's name (both languages), and sent with the subgroup", async () => {
+    const { calls } = mockApi(() => json(201, exam({ id: 42 })));
+    renderPanel(<ExamEditor exam={null} questions={[]} {...withGroups} initialCategory={1} />);
+    fireEvent.change(screen.getByLabelText(/^Group/), { target: { value: "30" } });
+    fireEvent.change(screen.getByLabelText(/^Subgroup/), { target: { value: "32" } });
+    expect(document.getElementById("exam-title_en")).toHaveValue("180-day BCS");
+    expect(document.getElementById("exam-title_bn")).toHaveValue("একশত আশি দিনে বিসিএস প্রস্তুতি");
+    fireEvent.change(screen.getByLabelText(/^Subgroup/), { target: { value: "33" } }); // an auto-filled title follows the pick
+    expect(document.getElementById("exam-title_en")).toHaveValue("Free model test");
+    fireEvent.change(screen.getByLabelText(/^Duration/), { target: { value: "40" } });
+    fireEvent.change(screen.getByLabelText(/^Number of questions/), { target: { value: "3" } });
+    fireEvent.click(screen.getByRole("button", { name: "Create exam" }));
+    await waitFor(() => expect(calls.filter((call) => call.method === "POST")).toHaveLength(1));
+    expect(calls.find((call) => call.method === "POST")?.body).toMatchObject({ group: 33, title_en: "Free model test" });
+  });
+
+  it("keeps a title the admin typed, and clears the subgroup when the group changes", () => {
+    renderPanel(<ExamEditor exam={null} questions={[]} {...withGroups} initialCategory={1} />);
+    fireEvent.change(document.getElementById("exam-title_en")!, { target: { value: "My own title" } });
+    fireEvent.change(screen.getByLabelText(/^Group/), { target: { value: "30" } });
+    fireEvent.change(screen.getByLabelText(/^Subgroup/), { target: { value: "32" } });
+    expect(document.getElementById("exam-title_en")).toHaveValue("My own title");
+    fireEvent.change(screen.getByLabelText(/^Group/), { target: { value: "31" } });
+    expect(screen.getByLabelText(/^Subgroup/)).toHaveValue("");
   });
 });
 

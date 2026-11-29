@@ -38,5 +38,6 @@
     "paid": "Paid"
   },
   "liveToday": "A live exam is running now.",
-  "liveTodayBody": "You can take it any time until it ends."
+  "liveTodayBody": "You can take it any time until it ends.",
+  "soon": "Coming soon"
 }
