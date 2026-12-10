@@ -1,5 +1,6 @@
 "use client";
 
+import { Eye, EyeOff } from "lucide-react";
 import { useActionState, useState } from "react";
 
 import { signIn, type LoginState } from "@/app/[lang]/account/actions";
@@ -10,6 +11,8 @@ type Labels = {
   password: string;
   submit: string;
   submitting: string;
+  showPassword: string;
+  hidePassword: string;
   errors: Record<NonNullable<LoginState["error"]>, string>;
 };
 
@@ -22,6 +25,7 @@ export function LoginForm({ lang, next, labels }: { lang: string; next: string; 
   // React clears an uncontrolled form after the action runs; keep the mobile number so a
   // mistyped password only means typing the password again (the password is cleared).
   const [mobile, setMobile] = useState("");
+  const [show, setShow] = useState(false);
   const input = cn("mt-1 block w-full rounded-control border border-line-strong bg-surface px-3 py-2.5 text-base text-ink");
   return (
     <form action={action} className="flex flex-col gap-4" noValidate>
@@ -53,7 +57,18 @@ export function LoginForm({ lang, next, labels }: { lang: string; next: string; 
         <label htmlFor="account-password" className="text-sm font-medium text-ink">
           {labels.password}
         </label>
-        <input id="account-password" name="password" type="password" autoComplete="current-password" required maxLength={128} className={input} />
+        <div className="relative">
+          <input id="account-password" name="password" type={show ? "text" : "password"} autoComplete="current-password" required maxLength={128} className={cn(input, "pr-11")} />
+          <button
+            type="button"
+            onClick={() => setShow((v) => !v)}
+            aria-label={show ? labels.hidePassword : labels.showPassword}
+            aria-pressed={show}
+            className="absolute inset-y-0 right-0 grid w-11 place-items-center rounded-r-control text-ink-subtle transition-colors hover:text-ink"
+          >
+            {show ? <EyeOff className="size-4" aria-hidden /> : <Eye className="size-4" aria-hidden />}
+          </button>
+        </div>
       </div>
       <button
         type="submit"

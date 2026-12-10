@@ -5,12 +5,12 @@ import type { ButtonHTMLAttributes, Ref } from "react";
 import { cn } from "@/lib/utils";
 
 export const buttonVariants = cva(
-  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-control text-sm font-medium transition-colors disabled:pointer-events-none disabled:opacity-60 [&_svg]:size-4 [&_svg]:shrink-0",
+  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-control text-sm font-medium transition-[background-color,box-shadow,transform,color] duration-150 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600/40 focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-60 [&_svg]:size-4 [&_svg]:shrink-0",
   {
     variants: {
       variant: {
-        primary: "bg-brand-600 text-white shadow-sm hover:bg-brand-700",
-        secondary: "border border-line-strong bg-surface text-ink hover:bg-neutral-50",
+        primary: "bg-brand-600 text-white shadow-sm hover:bg-brand-700 hover:shadow-md",
+        secondary: "border border-line-strong bg-surface text-ink shadow-xs hover:border-brand-600/40 hover:bg-brand-50",
         ghost: "text-ink-muted hover:bg-neutral-50 hover:text-ink",
         danger: "bg-danger-700 text-white hover:bg-red-800",
       },

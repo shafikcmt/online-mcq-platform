@@ -31,7 +31,7 @@ function MetricCard({
   icon: ComponentType<{ className?: string }>;
 }) {
   return (
-    <Card>
+    <Card className="lift">
       <CardBody className="pt-5">
         <div className="flex items-center justify-between gap-3">
           <h2 className="text-sm font-medium text-ink-muted">{label}</h2>
@@ -117,7 +117,7 @@ export function DashboardView({ data, recentExams }: { data: AdminDashboard; rec
         }
       />
 
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="stagger grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <MetricCard
           icon={Users}
           label={t("dashboard.students")}
@@ -161,7 +161,7 @@ export function DashboardView({ data, recentExams }: { data: AdminDashboard; rec
         />
       </div>
 
-      <div className="grid gap-4 lg:grid-cols-2">
+      <div className="stagger grid gap-4 lg:grid-cols-2">
         <Card aria-labelledby="exams-title">
           <CardHeader>
             <div>

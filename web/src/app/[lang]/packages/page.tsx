@@ -58,7 +58,7 @@ export default async function PackagesPage({ params }: { params: Promise<{ lang:
                   {groups.length > 1 ? (
                     <h2 className="mb-4 text-xl font-bold text-ink">{group.category?.name ?? t("package.groupMixed")}</h2>
                   ) : null}
-                  <ul className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+                  <ul className="stagger grid gap-4 md:grid-cols-2 lg:grid-cols-3">
                     {group.packages.map((pkg) => (
                       <li key={pkg.slug}>
                         <PackageCard pkg={pkg} lang={lang} />

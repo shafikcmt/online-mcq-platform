@@ -79,7 +79,7 @@ export default async function ExamsPage({ params, searchParams }: Props) {
           ) : (
             <>
               <p className="mb-4 text-sm text-ink-muted">{t("exams.count", { n: digits(page.count, lang) })}</p>
-              <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              <ul className="stagger grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
                 {page.results.map((exam) => (
                   <li key={exam.slug}>
                     <ExamCard exam={exam} lang={lang} headingLevel={2} />
