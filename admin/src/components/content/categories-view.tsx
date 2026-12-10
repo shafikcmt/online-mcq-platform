@@ -63,7 +63,7 @@ export function CategoriesView({ data, state: serverState }: { data: Paginated<C
     {
       key: "slug",
       header: t("field.slug"),
-      cell: (row) => <code className="text-[13px] break-all text-ink-muted">{row.slug}</code>,
+      cell: (row) => <code className="text-[13px] whitespace-nowrap text-ink-muted">{row.slug}</code>,
     },
     {
       key: "subjects",

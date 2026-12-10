@@ -58,7 +58,7 @@ export function PagesView({ data, state: serverState }: { data: Paginated<CmsPag
       key: "slug",
       header: t("field.slug"),
       sortField: "slug",
-      cell: (row) => <code className="text-[13px] break-all text-ink-muted">/pages/{row.slug}</code>,
+      cell: (row) => <code className="text-[13px] whitespace-nowrap text-ink-muted">/pages/{row.slug}</code>,
     },
     { key: "status", header: t("field.status"), cell: (row) => <ActiveBadge active={row.is_active} /> },
     {

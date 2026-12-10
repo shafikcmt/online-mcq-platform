@@ -35,7 +35,9 @@ export function Button({ label, variant = "primary", loading = false, disabled, 
       style={({ pressed }) => [
         styles.base,
         compact && styles.compact,
+        compact && variant === "ghost" && styles.linkCompact,
         { backgroundColor: pressed ? tone.pressed : tone.bg, borderColor: tone.border, opacity: inactive && !loading ? 0.55 : 1 },
+        pressed && !inactive && styles.pressed,
       ]}
     >
       <View style={styles.row}>
@@ -58,5 +60,8 @@ const styles = StyleSheet.create({
     justifyContent: "center",
   },
   compact: { paddingHorizontal: space.md, alignSelf: "flex-start" },
+  // A text link (ghost) lines up with the field edges above it: no inner side padding.
+  linkCompact: { paddingHorizontal: 0 },
+  pressed: { transform: [{ scale: 0.98 }] },
   row: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: space.sm },
 });

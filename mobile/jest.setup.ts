@@ -46,3 +46,6 @@ jest.mock("expo-notifications", () => ({
   getExpoPushTokenAsync: jest.fn(async () => ({ type: "expo", data: mockPush.token })),
   useLastNotificationResponse: jest.fn(() => mockPush.lastResponse),
 }));
+
+// The entrance animation (Reanimated) needs the native runtime; in Jest the wrapper just renders its children.
+jest.mock("@/components/enter", () => ({ Enter: ({ children }: { children: unknown }) => children }));
