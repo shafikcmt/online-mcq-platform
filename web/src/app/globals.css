@@ -42,6 +42,7 @@
   --radius-dialog: 16px;
 
   --shadow-float: 0 8px 24px -8px rgb(15 23 42 / 0.18), 0 2px 6px -2px rgb(15 23 42 / 0.08);
+  --shadow-card-hover: 0 2px 4px rgb(15 23 42 / 0.05), 0 12px 28px -10px rgb(15 23 42 / 0.16);
 }
 
 @layer base {
@@ -80,3 +81,20 @@
 @keyframes sheet-in { from { opacity: 0; transform: translateY(-0.5rem); } }
 .menu-overlay[data-state="open"] { animation: fade-in 150ms ease-out; }
 .menu-panel[data-state="open"] { animation: sheet-in 160ms ease-out; }
+
+/* Entrance motion: pure CSS (no library); the reduced-motion rule above switches it off. */
+@keyframes rise { from { opacity: 0; transform: translateY(10px); } }
+@keyframes page-in { from { opacity: 0; transform: translateY(6px); } }
+.page-enter { animation: page-in 280ms cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+.rise { animation: rise 460ms cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+.stagger > * { animation: rise 420ms cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+.stagger > *:nth-child(2) { animation-delay: 50ms; }
+.stagger > *:nth-child(3) { animation-delay: 100ms; }
+.stagger > *:nth-child(4) { animation-delay: 150ms; }
+.stagger > *:nth-child(5) { animation-delay: 200ms; }
+.stagger > *:nth-child(6) { animation-delay: 250ms; }
+.stagger > *:nth-child(n + 7) { animation-delay: 300ms; }
+@media (hover: hover) {
+  .lift { transition: box-shadow 200ms ease, transform 200ms ease, border-color 200ms ease; }
+  .lift:hover { transform: translateY(-2px); box-shadow: var(--shadow-card-hover); }
+}

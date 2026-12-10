@@ -39,7 +39,7 @@ export function ExamCard({ exam, lang, headingLevel = 3 }: { exam: Exam; lang: L
   // h3 under a section's h2 (Home); h2 where the cards sit right under the page's h1 (Exams).
   const Heading = headingLevel === 2 ? "h2" : "h3";
   return (
-    <article className="relative flex h-full flex-col gap-3 rounded-card border border-line bg-surface p-5 shadow-sm transition hover:border-brand-600 hover:shadow-md focus-within:ring-2 focus-within:ring-brand-600">
+    <article className="relative flex h-full flex-col gap-3 rounded-card border border-line bg-surface p-5 shadow-sm lift hover:border-brand-600 focus-within:ring-2 focus-within:ring-brand-600">
       <div className="flex flex-wrap gap-1.5">
         <Chip tone={exam.exam_type === "live" ? "danger" : "info"}>{t(`exam.type.${exam.exam_type}`)}</Chip>
         <Chip tone={exam.access_type === "free" ? "success" : "neutral"}>{t(`exam.access.${exam.access_type}`)}</Chip>
@@ -77,7 +77,7 @@ export function PackageCard({ pkg, lang }: { pkg: Package; lang: Lang }) {
   const days = t("package.days", { n: digits(pkg.validity_days, lang) });
   const coverage = coverageLine(pkg, t, (n) => digits(n, lang));
   return (
-    <article className={cn("flex h-full flex-col gap-4 rounded-card border bg-surface p-6 shadow-sm", pkg.is_featured ? "border-2 border-brand-600" : "border-line")}>
+    <article className={cn("flex h-full flex-col gap-4 lift rounded-card border bg-surface p-6 shadow-sm", pkg.is_featured ? "border-2 border-brand-600" : "border-line")}>
       <div className="flex items-start justify-between gap-3">
         <h3 className="text-lg font-bold text-ink">{pkg.name}</h3>
         {pkg.is_featured ? (

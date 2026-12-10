@@ -24,7 +24,7 @@ export function AppButton({ downloadUrl, openUrl, labels, lang, className, size 
   const classes = cn(
     // A long label (Bangla "coming soon") may wrap on a phone: padding and a tight line
     // height keep two lines inside the button.
-    "inline-flex items-center justify-center gap-2 rounded-control bg-brand-600 text-center leading-snug font-semibold text-white shadow-sm transition-colors hover:bg-brand-700 focus-visible:outline-offset-4",
+    "inline-flex items-center justify-center gap-2 rounded-control bg-brand-600 text-center leading-snug font-semibold text-white shadow-sm transition-[background-color,box-shadow,transform] duration-150 hover:bg-brand-700 hover:shadow-md active:scale-[0.98] focus-visible:outline-offset-4",
     size === "lg" ? "min-h-12 px-6 py-2.5 text-base" : "min-h-10 px-4 py-2 text-sm",
     className,
   );
