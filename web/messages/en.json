@@ -419,6 +419,8 @@
       "password": "Password",
       "submit": "Sign in",
       "submitting": "Signing in…",
+      "showPassword": "Show password",
+      "hidePassword": "Hide password",
       "help": "New here? Register in the app first. Forgot your password? Use “Forgot password” in the app.",
       "expired": "Your session ended. Please sign in again.",
       "check": "Enter your mobile number and password.",
