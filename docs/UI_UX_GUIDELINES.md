@@ -61,7 +61,7 @@ Rules:
 ### 2.3 Spacing, radius, elevation
 - Spacing scale: 4 · 8 · 12 · 16 · 20 · 24 · 32 · 40 · 48 · 64.
 - Radius: 6 (inputs/buttons small) · 10 (cards) · 16 (sheets/modals) · full (chips/badges).
-- Elevation: flat cards with 1px border by default; shadow only for floating elements (dropdowns, modals, bottom sheets, sticky submit bar).
+- Elevation: cards keep the 1px border and add a very soft shadow (`shadow.card` in the app, `shadow-card` on the web and in the Admin Panel); floating elements (dropdowns, modals, bottom sheets, the tab bar, a sticky submit bar) get the stronger shadow.
 
 ### 2.4 Iconography
 - One open-source outline icon set everywhere (e.g. Lucide — available for React and React Native).

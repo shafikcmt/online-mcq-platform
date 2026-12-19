@@ -5,7 +5,7 @@ import { useTranslation } from "react-i18next";
 
 import { AppText } from "@/components/app-text";
 import { localizeDigits, tidyName } from "@/lib/text";
-import { colors, radius, space } from "@/theme";
+import { colors, radius, space, shadow } from "@/theme";
 
 import type { Group } from "./groups";
 
@@ -80,12 +80,12 @@ const styles = StyleSheet.create({
     paddingHorizontal: space.lg,
     paddingVertical: space.md,
     borderRadius: radius.sheet,
-    backgroundColor: colors.surface,
+    ...shadow.card, backgroundColor: colors.surface,
     borderWidth: 1,
     borderColor: colors.lineStrong,
   },
   pressed: { backgroundColor: colors.brand50, borderColor: colors.brand600 },
-  soon: { backgroundColor: colors.canvas, borderColor: colors.line },
+  soon: { backgroundColor: colors.canvas, borderColor: colors.line, shadowOpacity: 0, elevation: 0 },
   soonIcon: { backgroundColor: colors.line },
   icon: { width: 44, height: 44, borderRadius: radius.card, backgroundColor: colors.brand50, alignItems: "center", justifyContent: "center" },
   text: { flex: 1, gap: 2 },
