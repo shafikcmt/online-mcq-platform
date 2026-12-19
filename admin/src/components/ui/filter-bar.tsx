@@ -138,6 +138,45 @@ export function FilterSelect({
   );
 }
 
+/** Compact labelled date filter (a calendar day, YYYY-MM-DD; empty = no limit). */
+export function FilterDate({
+  id,
+  label,
+  value,
+  onChange,
+  min,
+  max,
+  className,
+}: {
+  id: string;
+  label: string;
+  value: string;
+  onChange: (value: string) => void;
+  min?: string;
+  max?: string;
+  className?: string;
+}) {
+  return (
+    <div className={cn("flex min-w-0 flex-col gap-1", className)}>
+      <label htmlFor={id} className="text-xs font-medium text-ink-muted">
+        {label}
+      </label>
+      <input
+        id={id}
+        type="date"
+        value={value}
+        min={min}
+        max={max}
+        onChange={(event) => onChange(event.target.value)}
+        className={cn(
+          "h-9 w-full min-w-0 rounded-control border bg-surface px-3 text-sm text-ink focus:outline-none focus-visible:border-brand-600 focus-visible:ring-2 focus-visible:ring-brand-600/25",
+          value ? "border-brand-600/60" : "border-line-strong",
+        )}
+      />
+    </div>
+  );
+}
+
 /** Search + filters for a list. From `md` up the filters sit in a row; on phones they move
  * into a sheet behind a "Filters (n)" button so the list stays visible. `filters` is called
  * with an id prefix, because both layouts are rendered (ids must stay unique). `search` is

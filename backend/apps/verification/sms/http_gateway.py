@@ -69,7 +69,7 @@ class HttpGatewayProvider(SmsProvider):
         code = str(reply.get(config.code_field, "")).strip()
         if code and code in config.success_codes:
             message_id = str(reply.get("message_id") or f"gateway-{code}")
-            return SmsResult(provider=self.name, message_id=message_id)
+            return SmsResult(provider=self.name, message_id=message_id, response_code=code)
         if not code or code in config.retry_codes:
             raise SmsDeliveryError(f"SMS gateway temporary failure (code {code or '-'})")
         raise SmsRejectedError(f"SMS gateway rejected the message (code {code})")

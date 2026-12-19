@@ -179,6 +179,7 @@ def issue_otp(
     *,
     language: str | None = None,
     request_ip: str | None = None,
+    user_id: int | None = None,
 ) -> OtpRequestResult:
     """Record a new code request (only the newest code stays valid) and queue the SMS.
 
@@ -203,6 +204,7 @@ def issue_otp(
             language=language,
             expires_at=expires_at,
             request_ip=request_ip,
+            user_id=user_id,
         )
         transaction.on_commit(lambda: _enqueue_sms(otp.pk))
 
