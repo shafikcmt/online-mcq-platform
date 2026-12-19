@@ -9,8 +9,9 @@ from django.utils import timezone
 from apps.core.phone import mask_mobile
 
 from .hashing import generate_otp, hash_otp
-from .models import OtpCode
-from .sms import SmsDeliveryError, get_sms_provider
+from .models import OtpCode, OtpPurpose, SmsPurpose
+from .sms import SmsDeliveryError
+from .sms.usage import send_logged
 from .templates_sms import render_otp_message
 
 logger = logging.getLogger(__name__)
@@ -44,7 +45,7 @@ def send_otp_sms(otp_id: int) -> str:
 
     minutes = max(1, math.ceil(settings.OTP_TTL_SECONDS / 60))
     message = render_otp_message(code, minutes, otp.language)
-    result = get_sms_provider().send(otp.mobile_number, message)
+    result = send_logged(otp.mobile_number, message, purpose=_sms_purpose(otp), user_id=otp.user_id)
     logger.info(
         "OTP SMS sent otp_id=%s to=%s provider=%s message_id=%s",
         otp_id,
@@ -53,3 +54,11 @@ def send_otp_sms(otp_id: int) -> str:
         result.message_id,
     )
     return "sent"
+
+
+def _sms_purpose(otp: OtpCode) -> str:
+    return (
+        SmsPurpose.PASSWORD_RESET
+        if otp.purpose == OtpPurpose.PASSWORD_RESET
+        else SmsPurpose.REGISTRATION
+    )

@@ -4,6 +4,8 @@ This module does not depend on ``accounts``: an OTP can exist before any user
 does (registration), and the module never reveals whether an account exists.
 """
 
+from decimal import Decimal
+
 from django.conf import settings
 from django.db import models
 from django.utils.translation import gettext_lazy as _
@@ -38,6 +40,9 @@ class OtpCode(TimeStampedModel):
     invalidated_at = models.DateTimeField(_("invalidated at"), null=True, blank=True)
     failed_attempts = models.PositiveSmallIntegerField(_("failed attempts"), default=0)
     request_ip = models.GenericIPAddressField(_("request IP"), null=True, blank=True)
+    # The account the code is for, when the caller already knows it (a password reset). A plain
+    # number, not a link: this module does not depend on ``accounts``. Used by the SMS usage log.
+    user_id = models.PositiveBigIntegerField(_("user ID"), null=True, blank=True)
 
     class Meta:
         verbose_name = _("OTP code")
@@ -108,6 +113,9 @@ class VerificationToken(TimeStampedModel):
 # --------------------------------------------------------------------------------------
 # SMS gateway (admin-controlled; one row). The API key is stored encrypted (apps/core/secret_box).
 # --------------------------------------------------------------------------------------
+DEFAULT_RATE_PER_PART = Decimal("0.35")
+
+
 class SmsNumberFormat(models.TextChoices):
     WITH_PLUS = "with_plus", _("+8801XXXXXXXXX")
     WITHOUT_PLUS = "without_plus", _("8801XXXXXXXXX")
@@ -136,6 +144,14 @@ class SmsGatewaySettings(TimeStampedModel):
     # Secret: encrypted at rest, never returned by the API (only the hint).
     api_key_encrypted = models.TextField(blank=True, editable=False)
     api_key_hint = models.CharField(max_length=4, blank=True, editable=False)
+    # What the gateway charges per SMS part (non-masking route). Each SMS log row keeps the rate
+    # that applied when it was sent, so changing this never alters old records.
+    rate_per_part = models.DecimalField(
+        _("SMS rate per part (BDT)"), max_digits=8, decimal_places=4, default=DEFAULT_RATE_PER_PART
+    )
+    # Optional https address that answers with the account balance; ``{api_key}`` is replaced at
+    # request time. Blank = the live balance is not shown.
+    balance_url = models.CharField(_("balance URL (https)"), max_length=500, blank=True)
 
     class Meta:
         verbose_name = _("SMS gateway settings")
@@ -144,3 +160,94 @@ class SmsGatewaySettings(TimeStampedModel):
     def load(cls):
         """The single row, or None when the admin has never saved it."""
         return cls.objects.filter(pk=cls.SINGLETON_ID).first()
+
+
+# --------------------------------------------------------------------------------------
+# SMS usage and cost: one row per SMS the system sends, and the portal's SMS top-ups.
+# --------------------------------------------------------------------------------------
+class SmsPurpose(models.TextChoices):
+    REGISTRATION = "registration", _("OTP / registration")
+    LOGIN = "login", _("Login")
+    PASSWORD_RESET = "password_reset", _("Password reset")
+    NOTIFICATION = "notification", _("Notification")
+    TEST = "test", _("Gateway test")
+
+
+class SmsStatus(models.TextChoices):
+    SUCCESS = "success", _("Success")
+    FAILED = "failed", _("Failed")
+
+
+class SmsLog(TimeStampedModel):
+    """One send attempt. Never holds the message text or an OTP code: only its size.
+
+    ``cost`` is parts x the rate that applied at send time, and only for a message the gateway
+    accepted (a rejected message is not billed, so it costs 0). ``user_id`` is a plain number, not
+    a foreign key, so the row survives the deletion of the account.
+    """
+
+    phone_masked = models.CharField(_("phone (masked)"), max_length=24)
+    purpose = models.CharField(_("purpose"), max_length=20, choices=SmsPurpose.choices)
+    status = models.CharField(_("status"), max_length=10, choices=SmsStatus.choices)
+    encoding = models.CharField(_("encoding"), max_length=8)
+    message_length = models.PositiveIntegerField(_("message length"))
+    parts = models.PositiveSmallIntegerField(_("parts"))
+    rate_per_part = models.DecimalField(_("rate per part"), max_digits=8, decimal_places=4)
+    cost = models.DecimalField(_("cost (BDT)"), max_digits=12, decimal_places=4, default=0)
+    provider = models.CharField(_("provider"), max_length=32, blank=True)
+    provider_response = models.CharField(_("provider response"), max_length=255, blank=True)
+    user_id = models.PositiveBigIntegerField(_("user ID"), null=True, blank=True, db_index=True)
+
+    class Meta:
+        verbose_name = _("SMS log")
+        verbose_name_plural = _("SMS logs")
+        ordering = ["-created_at", "-id"]
+        indexes = [
+            models.Index(fields=["-created_at"], name="verif_smslog_created_idx"),
+            models.Index(fields=["purpose", "-created_at"], name="verif_smslog_purpose_idx"),
+            models.Index(fields=["status", "-created_at"], name="verif_smslog_status_idx"),
+        ]
+        constraints = [
+            models.CheckConstraint(
+                condition=models.Q(purpose__in=SmsPurpose.values), name="verif_smslog_purpose_valid"
+            ),
+            models.CheckConstraint(
+                condition=models.Q(status__in=SmsStatus.values), name="verif_smslog_status_valid"
+            ),
+            models.CheckConstraint(
+                condition=models.Q(cost__gte=0, rate_per_part__gte=0),
+                name="verif_smslog_money_not_negative",
+            ),
+        ]
+
+    def __str__(self) -> str:
+        return f"SMS #{self.pk} {self.purpose} {self.status}"
+
+
+class SmsRecharge(TimeStampedModel):
+    """A top-up paid for this portal's SMS, recorded by an admin (the recharge ledger)."""
+
+    amount = models.DecimalField(_("amount (BDT)"), max_digits=12, decimal_places=2)
+    paid_on = models.DateField(_("paid on"))
+    note = models.CharField(_("note"), max_length=255, blank=True)
+    created_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name="+",
+        verbose_name=_("recorded by"),
+    )
+
+    class Meta:
+        verbose_name = _("SMS recharge")
+        verbose_name_plural = _("SMS recharges")
+        ordering = ["-paid_on", "-id"]
+        constraints = [
+            models.CheckConstraint(
+                condition=models.Q(amount__gt=0), name="verif_smsrecharge_amount_positive"
+            ),
+        ]
+
+    def __str__(self) -> str:
+        return f"Recharge {self.amount} on {self.paid_on}"

@@ -36,9 +36,15 @@ def _integrity_error_to_account_error(exc: IntegrityError) -> Exception:
 
 
 def active_student_exists(mobile_number: str) -> bool:
-    return User.objects.filter(
-        mobile_number=mobile_number, is_active=True, role=Role.STUDENT
-    ).exists()
+    return active_student_id(mobile_number) is not None
+
+
+def active_student_id(mobile_number: str) -> int | None:
+    return (
+        User.objects.filter(mobile_number=mobile_number, is_active=True, role=Role.STUDENT)
+        .values_list("pk", flat=True)
+        .first()
+    )
 
 
 # --------------------------------------------------------------------------------------

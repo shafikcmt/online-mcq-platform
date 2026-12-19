@@ -22,6 +22,8 @@ export type SmsGateway = {
   code_field: string;
   has_api_key: boolean;
   api_key_hint: string;
+  rate_per_part: string;
+  balance_url: string;
   secret_storage_ready: boolean;
   active_provider: string;
   presets: Record<string, SmsPreset>;
