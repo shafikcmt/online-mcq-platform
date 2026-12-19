@@ -6,6 +6,7 @@ import { notFound } from "next/navigation";
 import { EmptyNote, PageIntro, UnavailableNote } from "@/components/cards";
 import { ExamCards } from "@/components/exam-card";
 import { GroupRows } from "@/components/group-rows";
+import { ListingLayout } from "@/components/listing-layout";
 import { publicGet, type Category, type Exam, type Group, type Page } from "@/lib/api";
 import { apiPath, pageHref, type When } from "@/lib/exam-filters";
 import { digits, tidyName } from "@/lib/format";
@@ -91,7 +92,7 @@ export default async function CategoryPage({ params }: Props) {
       <PageIntro title={tidyName(category.name)} body={category.description || t("category.count", { n: digits(total, lang) })}>
         {back}
       </PageIntro>
-      <div className="mx-auto flex max-w-3xl flex-col gap-8 px-4 pb-16 sm:px-6">
+      <ListingLayout shortcuts={shortcuts} label={t("category.shortcuts")}>
         {pages.every((page) => page === null) ? (
           <UnavailableNote text={t("category.unavailable")} />
         ) : rows.length === 0 && groups.length === 0 ? (
@@ -108,21 +109,7 @@ export default async function CategoryPage({ params }: Props) {
             {t("category.seeAll")}
           </Link>
         ) : null}
-        <nav aria-label={t("category.shortcuts")}>
-          <ul className="grid grid-cols-4 gap-2">
-            {shortcuts.map(({ label, href, Icon }) => (
-              <li key={label}>
-                <Link href={href} className="group flex flex-col items-center gap-1.5 text-center text-xs font-medium text-ink-muted sm:text-sm">
-                  <span className="flex size-12 items-center justify-center rounded-full border border-line-strong bg-surface text-brand-700 transition group-hover:border-brand-600 group-hover:bg-brand-50">
-                    <Icon className="size-5" aria-hidden />
-                  </span>
-                  {label}
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </nav>
-      </div>
+      </ListingLayout>
     </>
   );
 }

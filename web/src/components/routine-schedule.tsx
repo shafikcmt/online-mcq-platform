@@ -1,11 +1,25 @@
-import { ArrowRight, BookOpen, CalendarClock, Clock3, FileQuestion, Trophy } from "lucide-react";
+import {
+  ArrowRight,
+  BookOpen,
+  CalendarClock,
+  Clock3,
+  FileQuestion,
+  Trophy,
+} from "lucide-react";
 import Link from "next/link";
 
 import { Chip } from "@/components/cards";
 import { decimal, digits, tidyName } from "@/lib/format";
 import type { Lang, T } from "@/lib/i18n";
 import { materialsHref } from "@/lib/materials";
-import { dayLabel, groupByDay, routineState, syllabusText, timeRange, type RoutineExam } from "@/lib/routine";
+import {
+  dayLabel,
+  groupByDay,
+  routineState,
+  syllabusText,
+  timeRange,
+  type RoutineExam,
+} from "@/lib/routine";
 
 const COLLAPSED_LINES = 2;
 
@@ -13,20 +27,42 @@ const COLLAPSED_LINES = 2;
  * student plans by: when it runs and whether it is live, marks / time / questions, the topics (two
  * lines, the rest behind "Show more"), its study materials, and the way to the exam's own page.
  * Server-rendered; "Show more" is a native `<details>`, so it works without JavaScript. */
-export function RoutineSchedule({ exams, lang, t, now }: { exams: RoutineExam[]; lang: Lang; t: T; now: number }) {
+export function RoutineSchedule({
+  exams,
+  lang,
+  t,
+  now,
+}: {
+  exams: RoutineExam[];
+  lang: Lang;
+  t: T;
+  now: number;
+}) {
   const days = groupByDay(exams);
   return (
-    <div className="flex flex-col gap-8">
+    <div className="flex flex-col gap-8 lg:gap-10">
       {days.map((day) => (
-        <section key={day.key} aria-labelledby={`day-${day.key}`}>
-          <h2 id={`day-${day.key}`} className="flex items-center gap-2 rounded-card bg-brand-700 px-4 py-2.5 text-base font-bold text-white sm:text-lg">
+        <section
+          key={day.key}
+          aria-labelledby={`day-${day.key}`}
+          className="lg:grid lg:grid-cols-[13rem_minmax(0,1fr)] lg:items-start lg:gap-6"
+        >
+          <h2
+            id={`day-${day.key}`}
+            className="flex items-center gap-2 rounded-card bg-brand-700 px-4 py-2.5 text-base font-bold text-white shadow-sm sm:text-lg lg:sticky lg:top-24 lg:flex-col lg:items-start lg:gap-2 lg:rounded-[1rem] lg:p-4"
+          >
             <CalendarClock className="size-5" aria-hidden />
             <time dateTime={day.key}>{dayLabel(day.key, lang)}</time>
           </h2>
-          <ul className="mt-3 grid gap-3">
+          <ul className="stagger mt-3 grid gap-3 lg:mt-0">
             {day.exams.map((exam) => (
               <li key={exam.slug}>
-                <RoutineCard exam={exam} lang={lang} t={t} live={routineState(exam, now) === "live"} />
+                <RoutineCard
+                  exam={exam}
+                  lang={lang}
+                  t={t}
+                  live={routineState(exam, now) === "live"}
+                />
               </li>
             ))}
           </ul>
@@ -36,13 +72,32 @@ export function RoutineSchedule({ exams, lang, t, now }: { exams: RoutineExam[];
   );
 }
 
-function RoutineCard({ exam, lang, t, live }: { exam: RoutineExam; lang: Lang; t: T; live: boolean }) {
+function RoutineCard({
+  exam,
+  lang,
+  t,
+  live,
+}: {
+  exam: RoutineExam;
+  lang: Lang;
+  t: T;
+  live: boolean;
+}) {
   const topics = (exam.syllabus ?? []).map(syllabusText).filter(Boolean);
   const materials = exam.material_count ?? 0;
   const facts = [
-    { Icon: Trophy, text: t("routine.marks", { n: decimal(exam.total_marks, lang) }) },
-    { Icon: Clock3, text: t("routine.minutes", { n: digits(exam.duration_minutes, lang) }) },
-    { Icon: FileQuestion, text: t("routine.questions", { n: digits(exam.total_questions, lang) }) },
+    {
+      Icon: Trophy,
+      text: t("routine.marks", { n: decimal(exam.total_marks, lang) }),
+    },
+    {
+      Icon: Clock3,
+      text: t("routine.minutes", { n: digits(exam.duration_minutes, lang) }),
+    },
+    {
+      Icon: FileQuestion,
+      text: t("routine.questions", { n: digits(exam.total_questions, lang) }),
+    },
   ];
   const line = (text: string, index: number) => (
     <li key={index}>
@@ -50,7 +105,9 @@ function RoutineCard({ exam, lang, t, live }: { exam: RoutineExam; lang: Lang; t
     </li>
   );
   return (
-    <article className={`flex flex-col gap-3 rounded-[1rem] border bg-surface p-4 shadow-sm sm:p-5 ${live ? "border-danger-700 border-l-4" : "border-line-strong"}`}>
+    <article
+      className={`lift flex flex-col gap-3 rounded-[1rem] border bg-surface p-4 shadow-sm sm:p-5 ${live ? "border-danger-700 border-l-4" : "border-line-strong"}`}
+    >
       <div className="flex flex-wrap items-center gap-2">
         <span className="mr-auto flex items-center gap-2 text-sm font-bold text-brand-800">
           <Clock3 className="size-4" aria-hidden />
@@ -64,11 +121,17 @@ function RoutineCard({ exam, lang, t, live }: { exam: RoutineExam; lang: Lang; t
         ) : (
           <Chip tone="info">{t("routine.upcoming")}</Chip>
         )}
-        <Chip tone={exam.access_type === "free" ? "success" : "accent"}>{t(`exam.access.${exam.access_type}`)}</Chip>
+        <Chip tone={exam.access_type === "free" ? "success" : "accent"}>
+          {t(`exam.access.${exam.access_type}`)}
+        </Chip>
       </div>
       <div>
         <h3 className="text-lg font-bold break-words text-ink">{exam.title}</h3>
-        <p className="mt-0.5 text-sm text-ink-muted">{[tidyName(exam.category.name), exam.subject?.name].filter(Boolean).join(" · ")}</p>
+        <p className="mt-0.5 text-sm text-ink-muted">
+          {[tidyName(exam.category.name), exam.subject?.name]
+            .filter(Boolean)
+            .join(" · ")}
+        </p>
       </div>
       <ul className="flex flex-wrap gap-x-5 gap-y-1 text-sm font-semibold text-ink">
         {facts.map(({ Icon, text }) => (
@@ -81,18 +144,29 @@ function RoutineCard({ exam, lang, t, live }: { exam: RoutineExam; lang: Lang; t
       {topics.length ? (
         <div className="rounded-card bg-canvas p-3 text-sm text-ink-muted">
           <p className="font-bold text-ink">{t("routine.topics")}</p>
-          <ol className="mt-1 flex flex-col gap-0.5">{topics.slice(0, COLLAPSED_LINES).map(line)}</ol>
+          <ol className="mt-1 flex flex-col gap-0.5">
+            {topics.slice(0, COLLAPSED_LINES).map(line)}
+          </ol>
           {topics.length > COLLAPSED_LINES ? (
             <details className="group">
-              <summary className="mt-1 cursor-pointer list-none font-bold text-brand-700 hover:underline group-open:hidden">{t("routine.more")}</summary>
-              <ol className="flex flex-col gap-0.5">{topics.slice(COLLAPSED_LINES).map((text, index) => line(text, index + COLLAPSED_LINES))}</ol>
+              <summary className="mt-1 cursor-pointer list-none font-bold text-brand-700 hover:underline group-open:hidden">
+                {t("routine.more")}
+              </summary>
+              <ol className="flex flex-col gap-0.5">
+                {topics
+                  .slice(COLLAPSED_LINES)
+                  .map((text, index) => line(text, index + COLLAPSED_LINES))}
+              </ol>
             </details>
           ) : null}
         </div>
       ) : null}
       <div className="flex flex-wrap items-center gap-3">
         {materials > 0 ? (
-          <Link href={materialsHref(lang, { exam: exam.slug })} className="inline-flex min-h-9 items-center gap-1.5 rounded-full bg-accent-50 px-3 text-sm font-semibold text-warning-700 hover:underline">
+          <Link
+            href={materialsHref(lang, { exam: exam.slug })}
+            className="inline-flex min-h-9 items-center gap-1.5 rounded-full bg-accent-50 px-3 text-sm font-semibold text-warning-700 hover:underline"
+          >
             <BookOpen className="size-4" aria-hidden />
             {t("routine.materials", { n: digits(materials, lang) })}
           </Link>
