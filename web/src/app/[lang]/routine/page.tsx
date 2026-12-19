@@ -14,7 +14,10 @@ import { alternates } from "@/lib/site";
 // ignore it). The routine itself still comes from the API cache (`publicGet`, 60 s).
 export const dynamic = "force-dynamic";
 
-type Props = { params: Promise<{ lang: string }>; searchParams: Promise<Record<string, string | string[] | undefined>> };
+type Props = {
+  params: Promise<{ lang: string }>;
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+};
 
 const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
@@ -22,7 +25,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { lang } = await params;
   if (!isLang(lang)) return {};
   const t = translator(lang);
-  return { title: t("meta.routineTitle"), description: t("meta.routineDescription"), alternates: alternates(lang, "/routine") };
+  return {
+    title: t("meta.routineTitle"),
+    description: t("meta.routineDescription"),
+    alternates: alternates(lang, "/routine"),
+  };
 }
 
 /** The exam routine: every scheduled exam that has not ended, by day, with the routine PDF
@@ -34,13 +41,20 @@ export default async function RoutinePage({ params, searchParams }: Props) {
   const routine = await publicGet<RoutineResponse>("routine/", lang as Lang);
   // `?category=slug` (from a category page): that category's exams only, with chips to switch.
   const asked = (await searchParams).category;
-  const wanted = typeof asked === "string" && asked.length <= 140 && SLUG.test(asked) ? asked : "";
+  const wanted =
+    typeof asked === "string" && asked.length <= 140 && SLUG.test(asked)
+      ? asked
+      : "";
   const all = routine?.exams ?? [];
-  const categories = [...new Map(all.map((exam) => [exam.category.slug, exam.category.name]))];
+  const categories = [
+    ...new Map(all.map((exam) => [exam.category.slug, exam.category.name])),
+  ];
   const selected = categories.some(([slug]) => slug === wanted) ? wanted : "";
-  const exams = selected ? all.filter((exam) => exam.category.slug === selected) : all;
+  const exams = selected
+    ? all.filter((exam) => exam.category.slug === selected)
+    : all;
   const chip = (active: boolean) =>
-    `inline-flex min-h-9 items-center rounded-full border px-4 text-sm font-semibold ${active ? "border-brand-600 bg-brand-600 text-white" : "border-line-strong bg-surface text-ink hover:border-brand-600"}`;
+    `inline-flex min-h-10 shrink-0 items-center rounded-full border px-4 text-sm font-semibold whitespace-nowrap transition-colors ${active ? "border-brand-600 bg-brand-600 text-white shadow-sm" : "border-line-strong bg-surface text-ink hover:border-brand-600 hover:bg-brand-50"}`;
   return (
     <>
       <PageIntro title={t("routine.title")} body={t("routine.body")}>
@@ -56,7 +70,7 @@ export default async function RoutinePage({ params, searchParams }: Props) {
           </a>
         ) : null}
       </PageIntro>
-      <div className="mx-auto max-w-4xl px-4 pb-16 sm:px-6">
+      <div className="mx-auto max-w-6xl px-4 pb-16 sm:px-6">
         {routine === null ? (
           <UnavailableNote text={t("routine.unavailable")} />
         ) : routine.exams.length === 0 ? (
@@ -64,18 +78,35 @@ export default async function RoutinePage({ params, searchParams }: Props) {
         ) : (
           <>
             {categories.length > 1 ? (
-              <nav aria-label={t("routine.filter")} className="mb-6 flex flex-wrap gap-2">
-                <Link href={`/${lang}/routine`} aria-current={selected ? undefined : "page"} className={chip(!selected)}>
+              <nav
+                aria-label={t("routine.filter")}
+                className="-mx-1 mb-6 flex gap-2 overflow-x-auto px-1 pb-1 sm:flex-wrap sm:overflow-visible"
+              >
+                <Link
+                  href={`/${lang}/routine`}
+                  aria-current={selected ? undefined : "page"}
+                  className={chip(!selected)}
+                >
                   {t("routine.all")}
                 </Link>
                 {categories.map(([slug, name]) => (
-                  <Link key={slug} href={`/${lang}/routine?category=${slug}`} aria-current={selected === slug ? "page" : undefined} className={chip(selected === slug)}>
+                  <Link
+                    key={slug}
+                    href={`/${lang}/routine?category=${slug}`}
+                    aria-current={selected === slug ? "page" : undefined}
+                    className={chip(selected === slug)}
+                  >
                     {name}
                   </Link>
                 ))}
               </nav>
             ) : null}
-            <RoutineSchedule exams={exams} lang={lang as Lang} t={t} now={Date.now()} />
+            <RoutineSchedule
+              exams={exams}
+              lang={lang as Lang}
+              t={t}
+              now={Date.now()}
+            />
           </>
         )}
       </div>

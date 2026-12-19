@@ -550,7 +550,9 @@
     "videoLabel": "Video",
     "pdfLabel": "PDF",
     "forExam": "Showing the study materials for one exam.",
-    "showAll": "Show all materials"
+    "showAll": "Show all materials",
+    "showMore": "Show more",
+    "showLess": "Show less"
   },
   "category": {
     "back": "All categories",

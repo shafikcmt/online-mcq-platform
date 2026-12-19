@@ -10,14 +10,14 @@ import type { Lang, T } from "@/lib/i18n";
  * it is running now. Each opens the group's own page. */
 export function GroupRows({ groups, lang, t }: { groups: Group[]; lang: Lang; t: T }) {
   return (
-    <ul className="flex flex-col gap-3">
+    <ul className="grid gap-3 sm:grid-cols-2">
       {groups.map((group) => {
         const live = group.live_count > 0;
         // Nothing in it yet: shown, but not a link; it opens by itself once an exam is published in it.
         if (group.exam_count === 0) {
           return (
             <li key={group.slug}>
-              <div className="flex min-h-16 items-center gap-3 rounded-[1rem] border border-line bg-canvas px-4 py-3">
+              <div className="flex h-full min-h-16 items-center gap-3 rounded-[1rem] border border-line bg-canvas px-4 py-3">
                 <span className="flex size-11 shrink-0 items-center justify-center rounded-card bg-line text-ink-subtle">
                   <FolderOpen className="size-6" aria-hidden />
                 </span>
@@ -33,7 +33,7 @@ export function GroupRows({ groups, lang, t }: { groups: Group[]; lang: Lang; t:
           <li key={group.slug}>
             <Link
               href={`/${lang}/group/${group.slug}`}
-              className="flex min-h-16 items-center gap-3 rounded-[1rem] border border-line-strong bg-surface px-4 py-3 shadow-sm transition hover:border-brand-600 hover:bg-brand-50 focus-visible:outline-2 focus-visible:outline-brand-600"
+              className="flex h-full min-h-16 items-center gap-3 rounded-[1rem] border border-line-strong bg-surface px-4 py-3 shadow-sm transition hover:border-brand-600 hover:bg-brand-50 focus-visible:outline-2 focus-visible:outline-brand-600"
             >
               <span className="flex size-11 shrink-0 items-center justify-center rounded-card bg-brand-50 text-brand-700">
                 <FolderOpen className="size-6" aria-hidden />

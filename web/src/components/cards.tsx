@@ -78,8 +78,10 @@ export function PackageCard({ pkg, lang }: { pkg: Package; lang: Lang }) {
   const coverage = coverageLine(pkg, t, (n) => digits(n, lang));
   return (
     <article className={cn("flex h-full flex-col gap-4 lift rounded-card border bg-surface p-6 shadow-sm", pkg.is_featured ? "border-2 border-brand-600" : "border-line")}>
-      <div className="flex items-start justify-between gap-3">
-        <h3 className="text-lg font-bold text-ink">{pkg.name}</h3>
+      <div className="flex min-h-14 items-start justify-between gap-3">
+        <h3 className="line-clamp-2 text-lg leading-7 font-bold text-balance text-ink" title={pkg.name}>
+          {pkg.name}
+        </h3>
         {pkg.is_featured ? (
           <Chip tone="brand">
             <Star className="size-3" aria-hidden />
