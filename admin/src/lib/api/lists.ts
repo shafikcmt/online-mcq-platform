@@ -9,14 +9,14 @@ import { ApiError, adminRead } from "./server";
 
 /** One page of an admin list for a server-rendered list screen. A page past the end
  * (e.g. after the last row of the last page was deleted) answers 404: go to page 1. */
-export async function adminList<T>(
+export async function adminList<T, R = Paginated<T>>(
   apiPath: string,
   state: ListState,
   spec: ListSpec,
   panelPath: string,
-): Promise<Paginated<T>> {
+): Promise<R> {
   try {
-    return await adminRead<Paginated<T>>(`${apiPath}${toApiQuery(state)}`);
+    return await adminRead<R>(`${apiPath}${toApiQuery(state)}`);
   } catch (error) {
     if (error instanceof ApiError && error.status === 404 && state.page > 1) {
       redirect(`${panelPath}${toUrlQuery({ ...state, page: 1 }, spec)}`);

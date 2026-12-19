@@ -223,7 +223,7 @@ class TestTestSms:
         # The admin UI reads only {"error": {...}}; a bare {"ok": false} hid the reason.
         settings.SMS_PROVIDER = "mock"
         with mock.patch(
-            "apps.verification.sms_admin.get_sms_provider",
+            "apps.verification.sms.usage.get_sms_provider",
             return_value=mock.Mock(
                 send=mock.Mock(
                     side_effect=SmsRejectedError("SMS gateway rejected the message (code 1002)")
