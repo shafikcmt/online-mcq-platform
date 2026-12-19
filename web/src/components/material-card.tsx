@@ -8,11 +8,6 @@ import type { Material } from "@/lib/materials";
 import { Chip } from "./cards";
 import { VideoPlayer } from "./video-player";
 
-const sizeText = (bytes: number) =>
-  bytes >= 1024 * 1024
-    ? `${(bytes / (1024 * 1024)).toFixed(1)} MB`
-    : `${Math.max(1, Math.round(bytes / 1024))} KB`;
-
 /** A long description is cut to four lines with "Show more"; a hidden checkbox does the toggling, so it
  * works without JavaScript and by keyboard (the label shows a focus ring). A short one is shown whole. */
 function Description({
@@ -131,9 +126,6 @@ export function MaterialCard({
           >
             <FileText className="size-4" aria-hidden />
             {t("materials.openPdf")}
-            <span className="font-normal text-ink-subtle">
-              ({sizeText(material.pdf.size_bytes)})
-            </span>
           </a>
         ) : null}
       </div>

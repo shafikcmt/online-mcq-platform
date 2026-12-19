@@ -6,8 +6,6 @@ import type { Notice } from "@/lib/api";
  * (never from a media path), so it opens in the visitor's own PDF viewer. */
 export function NoticePdfLink({ notice, label }: { notice: Notice; label: string }) {
   if (!notice.pdf?.available) return null;
-  const kb = Math.max(1, Math.round(notice.pdf.size_bytes / 1024));
-  const size = kb >= 1024 ? `${(kb / 1024).toFixed(1)} MB` : `${kb} KB`;
   return (
     <a
       href={`/api/v1/public/announcements/${notice.id}/pdf/`}
@@ -17,7 +15,6 @@ export function NoticePdfLink({ notice, label }: { notice: Notice; label: string
     >
       <FileText className="size-4" aria-hidden />
       {label}
-      <span className="font-normal text-ink-subtle">({size})</span>
     </a>
   );
 }
