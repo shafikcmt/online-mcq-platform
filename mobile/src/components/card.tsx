@@ -1,6 +1,6 @@
 import { StyleSheet, View, type ViewProps } from "react-native";
 
-import { colors, radius, space } from "@/theme";
+import { colors, radius, space, shadow } from "@/theme";
 
 /** Flat card: 1px border, no shadow (UI_UX_GUIDELINES §2.3). */
 export function Card({ style, ...rest }: ViewProps) {
@@ -8,5 +8,5 @@ export function Card({ style, ...rest }: ViewProps) {
 }
 
 const styles = StyleSheet.create({
-  card: { backgroundColor: colors.surface, borderRadius: radius.card, borderWidth: 1, borderColor: colors.line, padding: space.lg },
+  card: { ...shadow.card, backgroundColor: colors.surface, borderRadius: radius.card, borderWidth: 1, borderColor: colors.line, padding: space.lg },
 });

@@ -7,7 +7,7 @@ import { AppText } from "@/components/app-text";
 import { Badge, badgeIconColor, type BadgeTone } from "@/components/badge";
 import type { DashboardExam } from "@/features/dashboard/types";
 import { localizeDigits } from "@/lib/text";
-import { colors, radius, space } from "@/theme";
+import { colors, radius, space, shadow } from "@/theme";
 
 import { relativeOrDate } from "./time";
 
@@ -83,7 +83,7 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     gap: space.sm,
-    backgroundColor: colors.surface,
+    ...shadow.card, backgroundColor: colors.surface,
     borderRadius: radius.card,
     borderWidth: 1,
     borderColor: colors.line,

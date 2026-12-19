@@ -7,7 +7,7 @@ import { Badge } from "@/components/badge";
 import { Button } from "@/components/button";
 import { formatDate } from "@/lib/format";
 import { localizeDigits } from "@/lib/text";
-import { colors, radius, space } from "@/theme";
+import { colors, radius, space, shadow } from "@/theme";
 
 import { formatMoney } from "./money";
 import type { Package } from "./types";
@@ -72,7 +72,7 @@ export function PackageCard({ pkg, busy, onBuy }: { pkg: Package; busy: boolean;
 }
 
 const styles = StyleSheet.create({
-  card: { gap: space.md, padding: space.lg, borderRadius: radius.card, borderWidth: 1, borderColor: colors.line, backgroundColor: colors.surface },
+  card: { gap: space.md, padding: space.lg, borderRadius: radius.card, borderWidth: 1, borderColor: colors.line, ...shadow.card, backgroundColor: colors.surface },
   featured: { borderColor: colors.brand600, borderWidth: 2 },
   head: { flexDirection: "row", alignItems: "center", gap: space.sm },
   name: { flex: 1 },

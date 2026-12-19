@@ -21,7 +21,7 @@ import { fetchNoticePdfLink, fetchNotices, fetchNotifications, markAllRead, mark
 import type { Notice, Notification } from "@/features/notifications/types";
 import { formatDateTime } from "@/lib/format";
 import { usePages, type Page } from "@/lib/use-pages";
-import { colors, radius, space, touchTarget } from "@/theme";
+import { colors, radius, space, touchTarget, shadow } from "@/theme";
 
 type View_ = "mine" | "notices";
 
@@ -199,7 +199,7 @@ function Notices({ header }: { header: React.ReactElement }) {
 const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.canvas },
   markAll: { flexDirection: "row", alignItems: "center", gap: space.xs, alignSelf: "flex-end", minHeight: touchTarget - 8 },
-  row: { flexDirection: "row", gap: space.md, padding: space.lg, borderRadius: radius.card, borderWidth: 1, borderColor: colors.line, backgroundColor: colors.surface },
+  row: { flexDirection: "row", gap: space.md, padding: space.lg, borderRadius: radius.card, borderWidth: 1, borderColor: colors.line, ...shadow.card, backgroundColor: colors.surface },
   unread: { borderColor: colors.brand100, backgroundColor: colors.brand50 },
   pressed: { opacity: 0.85 },
   icon: { width: 40, height: 40, borderRadius: 20, alignItems: "center", justifyContent: "center" },

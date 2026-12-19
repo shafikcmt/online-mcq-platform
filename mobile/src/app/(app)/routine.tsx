@@ -2,12 +2,19 @@ import { useLocalSearchParams } from "expo-router";
 import { CalendarClock, CloudOff, Download, X } from "lucide-react-native";
 import { useState } from "react";
 import * as Linking from "expo-linking";
-import { Pressable, RefreshControl, ScrollView, StyleSheet, View } from "react-native";
+import {
+  Pressable,
+  RefreshControl,
+  ScrollView,
+  StyleSheet,
+  View,
+} from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useTranslation } from "react-i18next";
 
 import { describeError } from "@/api/describe";
 import { AppText } from "@/components/app-text";
+import { Enter } from "@/components/enter";
 import { Banner } from "@/components/banner";
 import { Button } from "@/components/button";
 import { PageHeader } from "@/components/page-header";
@@ -30,35 +37,68 @@ export default function RoutineScreen() {
   const language = i18n.language;
   const remote = useRemote(fetchRoutine);
   const now = useServerNow();
-  const params = useLocalSearchParams<{ category?: string; categoryName?: string }>();
+  const params = useLocalSearchParams<{
+    category?: string;
+    categoryName?: string;
+  }>();
   const [category, setCategory] = useState(() =>
-    params.category && SLUG.test(params.category) ? { slug: params.category, name: params.categoryName || params.category } : null,
+    params.category && SLUG.test(params.category)
+      ? { slug: params.category, name: params.categoryName || params.category }
+      : null,
   );
-  const exams = (remote.data?.exams ?? []).filter((exam) => !category || exam.category.slug === category.slug);
+  const exams = (remote.data?.exams ?? []).filter(
+    (exam) => !category || exam.category.slug === category.slug,
+  );
   const days = groupByDay(exams);
 
   return (
     <SafeAreaView style={styles.safe} edges={["top"]}>
       <ScrollView
         contentContainerStyle={styles.content}
-        refreshControl={<RefreshControl refreshing={remote.refreshing} onRefresh={remote.refresh} />}
+        refreshControl={
+          <RefreshControl
+            refreshing={remote.refreshing}
+            onRefresh={remote.refresh}
+          />
+        }
       >
-        <PageHeader title={t("routine:title")} subtitle={t("routine:subtitle")} />
+        <PageHeader
+          title={t("routine:title")}
+          subtitle={t("routine:subtitle")}
+        />
         {remote.data?.pdf.available ? (
-          <Button label={t("routine:download")} variant="secondary" onPress={() => void Linking.openURL(ROUTINE_PDF_URL)} icon={<Download size={18} color={colors.brand700} />} />
+          <Button
+            label={t("routine:download")}
+            variant="secondary"
+            onPress={() => void Linking.openURL(ROUTINE_PDF_URL)}
+            icon={<Download size={18} color={colors.brand700} />}
+          />
         ) : null}
         {category ? (
-          <Pressable accessibilityRole="button" accessibilityLabel={t("routine:clear", { name: category.name })} onPress={() => setCategory(null)} style={styles.chip} hitSlop={8}>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={t("routine:clear", { name: category.name })}
+            onPress={() => setCategory(null)}
+            style={styles.chip}
+            hitSlop={8}
+          >
             <AppText variant="small" weight="semibold" color={colors.brand700}>
               {category.name}
             </AppText>
             <X size={14} color={colors.brand700} />
           </Pressable>
         ) : null}
-        {remote.data && remote.error ? <Banner tone="info" message={t("routine:stale")} /> : null}
+        {remote.data && remote.error ? (
+          <Banner tone="info" message={t("routine:stale")} />
+        ) : null}
 
         {remote.loading ? (
-          <View style={styles.skeleton} accessible accessibilityLabel={t("loading")} accessibilityState={{ busy: true }}>
+          <View
+            style={styles.skeleton}
+            accessible
+            accessibilityLabel={t("loading")}
+            accessibilityState={{ busy: true }}
+          >
             {[96, 96, 96].map((height, index) => (
               <View key={index} style={[styles.block, { height }]} />
             ))}
@@ -69,10 +109,16 @@ export default function RoutineScreen() {
             <AppText color={colors.inkMuted} align="center" role="alert">
               {describeError(remote.error, t)}
             </AppText>
-            <Button label={t("retry")} variant="secondary" onPress={remote.retry} />
+            <Button
+              label={t("retry")}
+              variant="secondary"
+              onPress={remote.retry}
+            />
           </View>
         ) : days.length === 0 ? (
-          <EmptyNote text={t(category ? "routine:emptyCategory" : "routine:empty")} />
+          <EmptyNote
+            text={t(category ? "routine:emptyCategory" : "routine:empty")}
+          />
         ) : (
           days.map((day) => (
             <View key={day.key} style={styles.day}>
@@ -82,8 +128,10 @@ export default function RoutineScreen() {
                   {dayLabel(day.key, language)}
                 </AppText>
               </View>
-              {day.exams.map((exam) => (
-                <RoutineCard key={exam.slug} exam={exam} live={isLive(exam, now)} />
+              {day.exams.map((exam, i) => (
+                <Enter key={exam.slug} index={i}>
+                  <RoutineCard exam={exam} live={isLive(exam, now)} />
+                </Enter>
               ))}
             </View>
           ))

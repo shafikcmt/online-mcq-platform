@@ -8,6 +8,7 @@ import { useTranslation } from "react-i18next";
 import { describeError } from "@/api/describe";
 import { AppText } from "@/components/app-text";
 import { Banner } from "@/components/banner";
+import { Enter } from "@/components/enter";
 import { Button } from "@/components/button";
 import { Segmented } from "@/components/segmented";
 import { ExamCard } from "@/features/exams/exam-card";
@@ -120,7 +121,11 @@ export default function ExamsScreen() {
         testID="exam-list"
         data={list.items}
         keyExtractor={(exam) => exam.slug}
-        renderItem={({ item }) => <ExamCard exam={item} now={now} upcoming={when === "upcoming"} />}
+        renderItem={({ item, index }) => (
+          <Enter index={index}>
+            <ExamCard exam={item} now={now} upcoming={when === "upcoming"} />
+          </Enter>
+        )}
         ListHeaderComponent={header}
         ListEmptyComponent={empty}
         ListFooterComponent={

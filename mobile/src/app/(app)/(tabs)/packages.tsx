@@ -8,6 +8,7 @@ import { useTranslation } from "react-i18next";
 import { describeError } from "@/api/describe";
 import { AppText } from "@/components/app-text";
 import { Banner } from "@/components/banner";
+import { Enter } from "@/components/enter";
 import { ConfirmDialog } from "@/components/confirm-dialog";
 import { PagedList } from "@/components/paged-list";
 import { EmptyNote } from "@/features/dashboard/section";
@@ -111,7 +112,11 @@ export default function PackagesScreen() {
         list={shown}
         keyOf={keyOf}
         header={header}
-        renderItem={({ item }) => <PackageCard pkg={item} busy={busy === item.slug} onBuy={() => setChosen(item)} />}
+        renderItem={({ item, index }) => (
+          <Enter index={index}>
+            <PackageCard pkg={item} busy={busy === item.slug} onBuy={() => setChosen(item)} />
+          </Enter>
+        )}
         empty={<EmptyNote text={t(active ? "packages:noneInCategory" : "packages:empty")} />}
       />
       {chosen ? (
