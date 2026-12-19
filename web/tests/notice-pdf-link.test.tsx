@@ -11,11 +11,11 @@ describe("NoticePdfLink", () => {
     expect(renderToStaticMarkup(<NoticePdfLink notice={notice({ available: false, name: "", size_bytes: 0 })} label="Open PDF" />)).toBe("");
   });
 
-  it("links to the API address (not a media path) with the size", () => {
+  it("links to the API address (not a media path), without the size", () => {
     const html = renderToStaticMarkup(<NoticePdfLink notice={notice({ available: true, name: "n.pdf", size_bytes: 2048 })} label="Open PDF" />);
     expect(html).toContain('href="/api/v1/public/announcements/7/pdf/"');
     expect(html).toContain("Open PDF");
-    expect(html).toContain("2 KB");
+    expect(html).not.toContain("KB");
     expect(html).toContain('rel="noopener"');
   });
 });

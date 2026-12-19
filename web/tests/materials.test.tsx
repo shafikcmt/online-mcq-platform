@@ -74,10 +74,10 @@ describe("MaterialCard", () => {
     expect(html).not.toContain("<iframe");
   });
 
-  it("a PDF opens through the API address with its size, never a file path", () => {
+  it("a PDF opens through the API address, without its size, never a file path", () => {
     const html = renderToStaticMarkup(<MaterialCard material={material({ kind: "pdf", youtube_id: "", pdf: { available: true, name: "", size_bytes: 2048 } })} lang="en" />);
     expect(html).toContain('href="/api/v1/public/materials/3/pdf/"');
-    expect(html).toContain("2 KB");
+    expect(html).not.toContain("KB");
     expect(html).not.toContain("documents/");
   });
 
