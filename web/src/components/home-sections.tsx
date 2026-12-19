@@ -10,7 +10,7 @@ import { materialsHref } from "@/lib/materials";
 const CATEGORY_ICONS: LucideIcon[] = [GraduationCap, Stethoscope, BookOpenCheck, Landmark, Building2, Briefcase];
 
 const TILE =
-  "flex min-h-[4.25rem] items-center gap-3 rounded-card border border-line bg-surface p-3 text-sm font-semibold text-ink transition hover:border-brand-600 hover:bg-brand-50 focus-visible:outline-2 focus-visible:outline-brand-600";
+  "flex h-full min-h-[4.25rem] items-center gap-3 rounded-card border border-line bg-surface p-3 text-sm font-semibold text-ink transition hover:border-brand-600 hover:bg-brand-50 focus-visible:outline-2 focus-visible:outline-brand-600";
 const ICON = "flex size-10 shrink-0 items-center justify-center rounded-card bg-brand-50 text-brand-700";
 
 /** A titled block of the home page: a brand-coloured band with the section name, then its tiles.
@@ -93,7 +93,7 @@ export function StudySection({ counts, lang, t }: { counts: { video: number; pdf
                   {inner}
                 </Link>
               ) : (
-                <div className="flex min-h-[4.25rem] items-center gap-3 rounded-card border border-line bg-canvas p-3 text-sm font-semibold">{inner}</div>
+                <div className="flex h-full min-h-[4.25rem] items-center gap-3 rounded-card border border-line bg-canvas p-3 text-sm font-semibold">{inner}</div>
               )}
             </li>
           );
