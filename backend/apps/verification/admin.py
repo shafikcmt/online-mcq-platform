@@ -38,3 +38,20 @@ class VerificationTokenAdmin(ReadOnlyAdmin):
     search_fields = ("mobile_number",)
     exclude = ("token_hash",)
     ordering = ("-created_at",)
+
+
+from .models import SmsLog, SmsRecharge  # noqa: E402
+
+
+@admin.register(SmsLog)
+class SmsLogAdmin(ReadOnlyAdmin):
+    list_display = ("id", "created_at", "phone_masked", "purpose", "status", "parts", "cost")
+    list_filter = ("purpose", "status")
+    search_fields = ("phone_masked",)
+    ordering = ("-created_at",)
+
+
+@admin.register(SmsRecharge)
+class SmsRechargeAdmin(ReadOnlyAdmin):
+    list_display = ("id", "paid_on", "amount", "note")
+    ordering = ("-paid_on",)

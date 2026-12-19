@@ -7,8 +7,8 @@ export const PAGE_SIZES = [10, 20, 50, 100] as const; // the API allows up to 10
 export const DEFAULT_PAGE_SIZE = 20;
 export const SEARCH_MAX_LENGTH = 100; // backend SEARCH_MAX_LENGTH
 
-/** "id" = positive integer; "bool" = true/false; a list = allowed values. */
-export type FilterRule = "id" | "bool" | readonly string[];
+/** "id" = positive integer; "bool" = true/false; "date" = a real YYYY-MM-DD day; a list = allowed values. */
+export type FilterRule = "id" | "bool" | "date" | readonly string[];
 
 export type ListSpec = {
   filters: Record<string, FilterRule>;
@@ -39,11 +39,19 @@ function positiveInt(raw: string): number | null {
   return value > 0 ? value : null;
 }
 
+/** A real calendar day, written YYYY-MM-DD (2026-02-30 is not one). */
+export function isIsoDate(value: string): boolean {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+  const day = new Date(`${value}T00:00:00Z`);
+  return !Number.isNaN(day.getTime()) && day.toISOString().slice(0, 10) === value;
+}
+
 function validFilter(rule: FilterRule, raw: string): string | null {
   const value = raw.trim();
   if (!value) return null;
   if (rule === "id") return positiveInt(value) === null ? null : String(Number(value));
   if (rule === "bool") return value === "true" || value === "false" ? value : null;
+  if (rule === "date") return isIsoDate(value) ? value : null;
   return rule.includes(value) ? value : null;
 }
 

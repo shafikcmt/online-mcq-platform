@@ -43,6 +43,11 @@ export const smsEn = {
   "sms.saved": "SMS gateway settings saved.",
   "sms.unchanged": "Nothing changed.",
   "sms.save": "Save changes",
+  "sms.sectionCost": "Cost tracking",
+  "sms.rate": "SMS rate per part (taka)",
+  "sms.rateHint": "What the gateway charges for one SMS part (non-masking route: 0.35 unless your plan differs). Used for new SMS only; old records keep the rate they were sent at.",
+  "sms.balanceUrl": "Balance URL (https, optional)",
+  "sms.balanceUrlHint": "An address that answers with the account balance. Use {api_key} where the key goes. Leave empty to hide the live balance. Copy it from your SMS provider's API documentation.",
 };
 
 export const smsBn: typeof smsEn = {
@@ -89,4 +94,9 @@ export const smsBn: typeof smsEn = {
   "sms.saved": "SMS গেটওয়ে সেটিং সংরক্ষিত হয়েছে।",
   "sms.unchanged": "কিছু বদলায়নি।",
   "sms.save": "পরিবর্তন সংরক্ষণ",
+  "sms.sectionCost": "খরচের হিসাব",
+  "sms.rate": "প্রতি SMS পার্টের রেট (টাকা)",
+  "sms.rateHint": "গেটওয়ে এক SMS পার্টের জন্য যত টাকা নেয় (non-masking রুটে ০.৩৫, আপনার প্ল্যান আলাদা হলে সেটি)। শুধু নতুন SMS-এ প্রযোজ্য; পুরোনো রেকর্ড যে রেটে পাঠানো হয়েছিল সেটিই থাকে।",
+  "sms.balanceUrl": "ব্যালেন্স URL (https, ঐচ্ছিক)",
+  "sms.balanceUrlHint": "যে ঠিকানা অ্যাকাউন্টের ব্যালেন্স জানায়। API key-এর জায়গায় {api_key} লিখুন। খালি রাখলে লাইভ ব্যালেন্স দেখানো হবে না। ঠিকানাটি আপনার SMS provider-এর API ডকুমেন্টেশন থেকে নিন।",
 };

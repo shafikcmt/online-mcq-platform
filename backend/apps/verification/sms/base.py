@@ -17,6 +17,7 @@ from django.utils.module_loading import import_string
 class SmsResult:
     provider: str
     message_id: str
+    response_code: str = ""  # the gateway's own code, kept for the SMS log
 
 
 class SmsDeliveryError(Exception):

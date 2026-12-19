@@ -13,6 +13,7 @@ import { pushBn, pushEn } from "./push-messages";
 import { routineBn, routineEn } from "./routine-messages";
 import { syllabusBn, syllabusEn } from "./syllabus-messages";
 import { smsBn, smsEn } from "./sms-messages";
+import { smsUsageBn, smsUsageEn } from "./sms-usage-messages";
 import { contentBn, contentEn } from "./content-messages";
 import { packageBn, packageEn } from "./package-messages";
 import { paymentBn, paymentEn } from "./payment-messages";
@@ -124,7 +125,7 @@ const coreEn = {
   "status.cancelled": "Cancelled",
 };
 
-export const en = { ...coreEn, ...contentEn, ...examEn, ...resultEn, ...userEn, ...attemptEn, ...packageEn, ...paymentEn, ...cmsEn, ...auditEn, ...smsEn, ...gatewayEn, ...questionImportEn, ...syllabusEn, ...routineEn, ...noticePdfEn, ...materialsEn, ...sampleEn, ...pushEn };
+export const en = { ...coreEn, ...contentEn, ...examEn, ...resultEn, ...userEn, ...attemptEn, ...packageEn, ...paymentEn, ...cmsEn, ...auditEn, ...smsEn, ...smsUsageEn, ...gatewayEn, ...questionImportEn, ...syllabusEn, ...routineEn, ...noticePdfEn, ...materialsEn, ...sampleEn, ...pushEn };
 
 export type MessageKey = keyof typeof en;
 export type Messages = Record<MessageKey, string>;
@@ -233,7 +234,7 @@ const coreBn: Record<keyof typeof coreEn, string> = {
   "status.cancelled": "বাতিল",
 };
 
-export const bn: Messages = { ...coreBn, ...contentBn, ...examBn, ...resultBn, ...userBn, ...attemptBn, ...packageBn, ...paymentBn, ...cmsBn, ...auditBn, ...smsBn, ...gatewayBn, ...questionImportBn, ...syllabusBn, ...routineBn, ...noticePdfBn, ...materialsBn, ...sampleBn, ...pushBn };
+export const bn: Messages = { ...coreBn, ...contentBn, ...examBn, ...resultBn, ...userBn, ...attemptBn, ...packageBn, ...paymentBn, ...cmsBn, ...auditBn, ...smsBn, ...smsUsageBn, ...gatewayBn, ...questionImportBn, ...syllabusBn, ...routineBn, ...noticePdfBn, ...materialsBn, ...sampleBn, ...pushBn };
 
 export const LOCALES = ["en", "bn"] as const;
 export type Locale = (typeof LOCALES)[number];
