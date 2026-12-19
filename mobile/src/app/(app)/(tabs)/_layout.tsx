@@ -2,7 +2,7 @@ import { Tabs } from "expo-router/js-tabs";
 import { ChartColumn, ClipboardList, House, Package, UserRound } from "lucide-react-native";
 import { useTranslation } from "react-i18next";
 
-import { colors, fontFamily } from "@/theme";
+import { colors, fontFamily, shadow } from "@/theme";
 
 /** Bottom tabs (Phase-1 plan): Home · Exams · Results · Packages · Profile. */
 export default function TabsLayout() {
@@ -15,7 +15,8 @@ export default function TabsLayout() {
         tabBarActiveTintColor: colors.brand700,
         tabBarInactiveTintColor: colors.inkSubtle,
         tabBarLabelStyle: { fontFamily: family, fontSize: 12 },
-        tabBarStyle: { backgroundColor: colors.surface, borderTopColor: colors.line, minHeight: 60 },
+        // A soft lift instead of a hairline: the bar reads as sitting above the page.
+        tabBarStyle: { backgroundColor: colors.surface, borderTopWidth: 0, minHeight: 64, paddingTop: 4, ...shadow.bar },
       }}
     >
       <Tabs.Screen name="home" options={{ title: t("tabs.home"), tabBarIcon: ({ color, size }) => <House color={color} size={size} /> }} />

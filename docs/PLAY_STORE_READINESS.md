@@ -108,3 +108,18 @@ brand files in `docs/brand`. Phone screenshots are not included: take 4–6 from
 4. Publishing overview → **Send changes for review** if it asks. Testers get the update through the Play Store by themselves.
 5. For students on the APK (not Play): upload the new APK, then raise **Latest version** in Admin → Site settings.
 
+## Updating the live app on Production (0.2.4 and later)
+
+Production is open now, so a new version goes to **Production**, not to the closed test.
+
+1. `git pull origin develop`; in `mobile`: `npm ci`, then `npx eas-cli@latest build --platform android --profile production`.
+   The app version (`app.json`, now **0.2.4**) is what students see; EAS raises the Android versionCode itself.
+2. Install it on a real phone first: build `--profile preview` (an APK), or release the `.aab` to **Internal testing** and
+   install it from the Play link. Check the home, exams, packages and profile screens, sign-in, and one exam.
+3. Play Console → **Test and release → Production → Create new release** → upload the `.aab` (or **Add from library**),
+   write release notes in Bangla and English, **Next → Save**.
+4. **Publishing overview → Send changes for review.** An update review is usually shorter than the first one, but Google
+   gives no fixed time.
+5. When it is live: Admin → Site settings → **Latest version** = 0.2.4 (students on an older version then see the update
+   notice, which links to the Play page).
+

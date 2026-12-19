@@ -7,6 +7,7 @@ import { useTranslation } from "react-i18next";
 import { useAuth } from "@/auth/provider";
 import { AppText } from "@/components/app-text";
 import { Card } from "@/components/card";
+import { Enter } from "@/components/enter";
 import { ConfirmDialog } from "@/components/confirm-dialog";
 import { LanguagePicker } from "@/components/language-picker";
 import { NotificationsRow } from "@/features/push/notifications-row";
@@ -128,7 +129,9 @@ function Section({ title, children }: { title: string; children: React.ReactNode
       <AppText variant="small" weight="semibold" color={colors.inkMuted} role="heading">
         {title}
       </AppText>
-      <Card style={styles.sectionCard}>{children}</Card>
+      <Enter>
+        <Card style={styles.sectionCard}>{children}</Card>
+      </Enter>
     </View>
   );
 }

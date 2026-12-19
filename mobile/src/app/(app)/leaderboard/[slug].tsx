@@ -19,7 +19,7 @@ import { SampleBlock } from "@/features/sample/sample-block";
 import { formatDecimal } from "@/lib/format";
 import { localizeDigits } from "@/lib/text";
 import { usePages } from "@/lib/use-pages";
-import { colors, radius, space } from "@/theme";
+import { colors, radius, space, shadow } from "@/theme";
 
 const keyOf = (row: LeaderboardRow) => String(row.position);
 
@@ -128,7 +128,7 @@ const styles = StyleSheet.create({
   center: { alignItems: "center", gap: space.md, marginTop: space.huge },
   mine: { flexDirection: "row", alignItems: "center", gap: space.md, backgroundColor: colors.brand50, borderColor: colors.brand100 },
   mineText: { flex: 1, gap: 2 },
-  row: { flexDirection: "row", alignItems: "center", gap: space.md, padding: space.md, borderRadius: radius.card, borderWidth: 1, borderColor: colors.line, backgroundColor: colors.surface },
+  row: { flexDirection: "row", alignItems: "center", gap: space.md, padding: space.md, borderRadius: radius.card, borderWidth: 1, borderColor: colors.line, ...shadow.card, backgroundColor: colors.surface },
   me: { borderColor: colors.brand600, borderWidth: 2, backgroundColor: colors.brand50 },
   position: { width: 36, height: 36, borderRadius: 18, alignItems: "center", justifyContent: "center", backgroundColor: colors.canvas },
   positionTop: { backgroundColor: colors.accent500 + "44" },

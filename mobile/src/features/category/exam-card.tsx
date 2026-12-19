@@ -13,7 +13,7 @@ import { syllabusText } from "@/features/routine/routine-card";
 import { dayKey, dayLabel } from "@/features/routine/group";
 import { formatDecimal } from "@/lib/format";
 import { localizeDigits, tidyName } from "@/lib/text";
-import { colors, radius, space } from "@/theme";
+import { colors, radius, space, shadow } from "@/theme";
 
 export type ExamCardItem = { exam: StudentExam; when: ExamWhen };
 
@@ -130,7 +130,7 @@ export function ExamCard({ exam, when, now }: ExamCardItem & { now: number }) {
 }
 
 const styles = StyleSheet.create({
-  card: { gap: space.sm, padding: space.lg, borderRadius: radius.sheet, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.lineStrong },
+  card: { gap: space.sm, padding: space.lg, borderRadius: radius.sheet, ...shadow.card, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.lineStrong },
   live: { borderColor: colors.danger700, borderLeftWidth: 4 },
   past: { backgroundColor: colors.canvas, borderColor: colors.line },
   top: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: space.sm },

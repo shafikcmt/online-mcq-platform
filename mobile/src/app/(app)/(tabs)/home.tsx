@@ -9,6 +9,7 @@ import { AppText } from "@/components/app-text";
 import { Banner } from "@/components/banner";
 import { Button } from "@/components/button";
 import { Card } from "@/components/card";
+import { Enter } from "@/components/enter";
 import { Screen } from "@/components/screen";
 import { fetchDashboard } from "@/features/dashboard/api";
 import { ExamCard } from "@/features/exams/exam-card";
@@ -119,22 +120,30 @@ function Content({ data, now }: { data: Dashboard; now: number }) {
       <SubscriptionCard subscription={data.subscription} />
       <Section title={t("home:sections.available")} count={available.count} shown={available.items.length} seeAll="/exams?when=open">
         {available.items.length ? (
-          available.items.map((exam) => <ExamCard key={exam.slug} exam={exam} now={now} />)
+          available.items.map((exam, i) => (
+            <Enter key={exam.slug} index={i}>
+              <ExamCard exam={exam} now={now} />
+            </Enter>
+          ))
         ) : (
           <EmptyNote text={t("home:empty.available")} />
         )}
       </Section>
       {upcoming.count > 0 ? (
         <Section title={t("home:sections.upcoming")} count={upcoming.count} shown={upcoming.items.length} seeAll="/exams?when=upcoming">
-          {upcoming.items.map((exam) => (
-            <ExamCard key={exam.slug} exam={exam} now={now} upcoming />
+          {upcoming.items.map((exam, i) => (
+            <Enter key={exam.slug} index={i}>
+              <ExamCard exam={exam} now={now} upcoming />
+            </Enter>
           ))}
         </Section>
       ) : null}
       {practice.count > 0 ? (
         <Section title={t("home:sections.practice")} count={practice.count} shown={practice.items.length}>
-          {practice.items.map((exam) => (
-            <ExamCard key={exam.slug} exam={exam} now={now} />
+          {practice.items.map((exam, i) => (
+            <Enter key={exam.slug} index={i}>
+              <ExamCard exam={exam} now={now} />
+            </Enter>
           ))}
         </Section>
       ) : null}

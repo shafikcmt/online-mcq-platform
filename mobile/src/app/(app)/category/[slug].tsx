@@ -1,11 +1,18 @@
 import { router, useLocalSearchParams } from "expo-router";
-import { Archive, CalendarDays, CloudOff, PlayCircle, Trophy } from "lucide-react-native";
+import {
+  Archive,
+  CalendarDays,
+  CloudOff,
+  PlayCircle,
+  Trophy,
+} from "lucide-react-native";
 import { useCallback } from "react";
 import { RefreshControl, StyleSheet, View } from "react-native";
 import { useTranslation } from "react-i18next";
 
 import { describeError } from "@/api/describe";
 import { AppText } from "@/components/app-text";
+import { Enter } from "@/components/enter";
 import { Banner } from "@/components/banner";
 import { Button } from "@/components/button";
 import { PageHeader } from "@/components/page-header";
@@ -37,34 +44,97 @@ export default function CategoryScreen() {
     // load (an older server): the category then simply lists every exam as before.
     const groups = await fetchGroups(slug).catch(() => [] as Group[]);
     const shelf = { ungrouped: groups.length > 0 };
-    const [open, upcoming, ended] = await Promise.all((["open", "upcoming", "ended"] as const).map((when) => fetchExams(when, 1, slug, shelf)));
+    const [open, upcoming, ended] = await Promise.all(
+      (["open", "upcoming", "ended"] as const).map((when) =>
+        fetchExams(when, 1, slug, shelf),
+      ),
+    );
     return { open, upcoming, ended, groups, server_time: open.server_time };
   }, [slug]);
   const { data, error, loading, refreshing, refresh, retry } = useRemote(load);
   const now = useServerNow(data?.server_time);
 
-  const rows: ExamCardItem[] = data ? (["open", "upcoming", "ended"] as const).flatMap((when) => data[when].results.map((exam) => ({ exam, when }))) : [];
+  const rows: ExamCardItem[] = data
+    ? (["open", "upcoming", "ended"] as const).flatMap((when) =>
+        data[when].results.map((exam) => ({ exam, when })),
+      )
+    : [];
   const groups = data?.groups ?? [];
-  const total = data ? data.open.count + data.upcoming.count + data.ended.count + groups.reduce((sum, group) => sum + group.exam_count, 0) : 0;
-  const name = tidyName(params.name || rows[0]?.exam.category.name || "") || t("exams:title");
+  const total = data
+    ? data.open.count +
+      data.upcoming.count +
+      data.ended.count +
+      groups.reduce((sum, group) => sum + group.exam_count, 0)
+    : 0;
+  const name =
+    tidyName(params.name || rows[0]?.exam.category.name || "") ||
+    t("exams:title");
 
   return (
     <Screen
       footer={
         <ShortcutBar
           items={[
-            { key: "archive", label: t("category:archive"), href: { pathname: "/exams", params: { when: "ended", category: slug, categoryName: name } }, Icon: Archive },
-            { key: "results", label: t("category:results"), href: "/results", Icon: Trophy },
-            { key: "routine", label: t("category:routine"), href: { pathname: "/routine", params: { category: slug, categoryName: name } }, Icon: CalendarDays },
-            { key: "materials", label: t("category:materials"), href: "/materials", Icon: PlayCircle },
+            {
+              key: "archive",
+              label: t("category:archive"),
+              href: {
+                pathname: "/exams",
+                params: { when: "ended", category: slug, categoryName: name },
+              },
+              Icon: Archive,
+            },
+            {
+              key: "results",
+              label: t("category:results"),
+              href: "/results",
+              Icon: Trophy,
+            },
+            {
+              key: "routine",
+              label: t("category:routine"),
+              href: {
+                pathname: "/routine",
+                params: { category: slug, categoryName: name },
+              },
+              Icon: CalendarDays,
+            },
+            {
+              key: "materials",
+              label: t("category:materials"),
+              href: "/materials",
+              Icon: PlayCircle,
+            },
           ]}
         />
       }
-      refreshControl={<RefreshControl refreshing={refreshing} onRefresh={refresh} colors={[colors.brand600]} tintColor={colors.brand600} />}
+      refreshControl={
+        <RefreshControl
+          refreshing={refreshing}
+          onRefresh={refresh}
+          colors={[colors.brand600]}
+          tintColor={colors.brand600}
+        />
+      }
     >
-      <PageHeader title={name} subtitle={data ? t("category:count", { count: total, n: localizeDigits(total, language) }) : undefined} />
+      <PageHeader
+        title={name}
+        subtitle={
+          data
+            ? t("category:count", {
+                count: total,
+                n: localizeDigits(total, language),
+              })
+            : undefined
+        }
+      />
       {loading ? (
-        <View style={styles.list} accessible accessibilityLabel={t("loading")} accessibilityState={{ busy: true }}>
+        <View
+          style={styles.list}
+          accessible
+          accessibilityLabel={t("loading")}
+          accessibilityState={{ busy: true }}
+        >
           {[56, 56, 56, 56].map((height, index) => (
             <View key={index} style={[styles.block, { height }]} />
           ))}
@@ -80,12 +150,23 @@ export default function CategoryScreen() {
         </View>
       ) : null}
       {data && error ? <Banner tone="info" message={t("home:stale")} /> : null}
-      {rows.some(({ exam, when }) => when === "open" && exam.start_at !== null) ? <Banner tone="info" message={`${t("category:liveToday")} ${t("category:liveTodayBody")}`} /> : null}
-      {data && rows.length === 0 && groups.length === 0 ? <EmptyNote text={t("category:empty")} /> : null}
+      {rows.some(
+        ({ exam, when }) => when === "open" && exam.start_at !== null,
+      ) ? (
+        <Banner
+          tone="info"
+          message={`${t("category:liveToday")} ${t("category:liveTodayBody")}`}
+        />
+      ) : null}
+      {data && rows.length === 0 && groups.length === 0 ? (
+        <EmptyNote text={t("category:empty")} />
+      ) : null}
       {groups.length ? (
         <View style={styles.list}>
-          {groups.map((group) => (
-            <GroupRow key={group.slug} group={group} />
+          {groups.map((group, i) => (
+            <Enter key={group.slug} index={i}>
+              <GroupRow group={group} />
+            </Enter>
           ))}
         </View>
       ) : null}
@@ -96,13 +177,24 @@ export default function CategoryScreen() {
       ) : null}
       {rows.length ? (
         <View style={styles.list}>
-          {rows.map(({ exam, when }) => (
-            <ExamCard key={exam.slug} exam={exam} when={when} now={now} />
+          {rows.map(({ exam, when }, i) => (
+            <Enter key={exam.slug} index={i}>
+              <ExamCard exam={exam} when={when} now={now} />
+            </Enter>
           ))}
         </View>
       ) : null}
       {data && total > rows.length ? (
-        <Button label={t("category:seeAll")} variant="secondary" onPress={() => router.push({ pathname: "/exams", params: { category: slug, categoryName: name } })} />
+        <Button
+          label={t("category:seeAll")}
+          variant="secondary"
+          onPress={() =>
+            router.push({
+              pathname: "/exams",
+              params: { category: slug, categoryName: name },
+            })
+          }
+        />
       ) : null}
     </Screen>
   );

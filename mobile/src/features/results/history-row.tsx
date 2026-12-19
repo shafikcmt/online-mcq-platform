@@ -7,7 +7,7 @@ import { AppText } from "@/components/app-text";
 import { Badge } from "@/components/badge";
 import { formatDate } from "@/lib/format";
 import { localizeDigits } from "@/lib/text";
-import { colors, radius, space } from "@/theme";
+import { colors, radius, space, shadow } from "@/theme";
 
 import type { HistoryItem } from "./types";
 
@@ -47,7 +47,7 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     gap: space.sm,
-    backgroundColor: colors.surface,
+    ...shadow.card, backgroundColor: colors.surface,
     borderRadius: radius.card,
     borderWidth: 1,
     borderColor: colors.line,

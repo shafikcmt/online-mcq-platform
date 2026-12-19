@@ -15,7 +15,7 @@ import { formatMoney } from "@/features/packages/money";
 import type { Payment } from "@/features/packages/types";
 import { formatDate } from "@/lib/format";
 import { usePages, type Page } from "@/lib/use-pages";
-import { colors, radius, space } from "@/theme";
+import { colors, radius, space, shadow } from "@/theme";
 
 const keyOf = (payment: Payment) => payment.payment_id;
 const TONE: Record<Payment["status"], BadgeTone> = { pending: "warning", success: "success", failed: "danger", cancelled: "neutral" };
@@ -58,7 +58,7 @@ export default function PaymentsScreen() {
 
 const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.canvas },
-  row: { flexDirection: "row", alignItems: "center", gap: space.sm, padding: space.lg, borderRadius: radius.card, borderWidth: 1, borderColor: colors.line, backgroundColor: colors.surface },
+  row: { flexDirection: "row", alignItems: "center", gap: space.sm, padding: space.lg, borderRadius: radius.card, borderWidth: 1, borderColor: colors.line, ...shadow.card, backgroundColor: colors.surface },
   pressed: { backgroundColor: colors.brand50 },
   body: { flex: 1, gap: space.xs },
 });

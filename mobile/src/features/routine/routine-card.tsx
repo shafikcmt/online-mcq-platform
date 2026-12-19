@@ -9,7 +9,7 @@ import { Badge } from "@/components/badge";
 import { Button } from "@/components/button";
 import { formatDecimal } from "@/lib/format";
 import { localizeDigits, tidyName } from "@/lib/text";
-import { colors, radius, space } from "@/theme";
+import { colors, radius, space, shadow } from "@/theme";
 
 import { timeRange } from "./group";
 import type { RoutineExam } from "./types";
@@ -117,7 +117,7 @@ export function RoutineCard({ exam, live }: { exam: RoutineExam; live: boolean }
 }
 
 const styles = StyleSheet.create({
-  card: { gap: space.sm, padding: space.lg, borderRadius: radius.sheet, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.lineStrong },
+  card: { gap: space.sm, padding: space.lg, borderRadius: radius.sheet, ...shadow.card, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.lineStrong },
   live: { borderColor: colors.danger700, borderLeftWidth: 4 },
   top: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: space.sm },
   time: { flexGrow: 1 },

@@ -4,6 +4,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { useTranslation } from "react-i18next";
 
 import { AppText } from "@/components/app-text";
+import { Enter } from "@/components/enter";
 import { PagedList } from "@/components/paged-list";
 import { Segmented } from "@/components/segmented";
 import { EmptyNote } from "@/features/dashboard/section";
@@ -32,12 +33,24 @@ export default function ResultsScreen() {
         </AppText>
         <AppText color={colors.inkMuted}>{t("results:subtitle")}</AppText>
       </View>
-      <Segmented label={t("results:filters.label")} value={view} onChange={setView} options={VIEWS.map((value) => ({ value, label: t(`results:filters.${value}`) }))} />
+      <Segmented
+        label={t("results:filters.label")}
+        value={view}
+        onChange={setView}
+        options={VIEWS.map((value) => ({
+          value,
+          label: t(`results:filters.${value}`),
+        }))}
+      />
     </>
   );
   return (
     <SafeAreaView style={styles.safe} edges={["top"]}>
-      {view === "results" ? <ResultsList header={header} /> : <HistoryList header={header} />}
+      {view === "results" ? (
+        <ResultsList header={header} />
+      ) : (
+        <HistoryList header={header} />
+      )}
     </SafeAreaView>
   );
 }
@@ -45,7 +58,11 @@ export default function ResultsScreen() {
 function ResultsList({ header }: { header: React.ReactElement }) {
   const { t } = useTranslation();
   const load = useCallback((page: number) => fetchResults(page), []);
-  const list = usePages<ResultDetail, Awaited<ReturnType<typeof fetchResults>>>(load, "results", idOf);
+  const list = usePages<ResultDetail, Awaited<ReturnType<typeof fetchResults>>>(
+    load,
+    "results",
+    idOf,
+  );
   return (
     <PagedList<ResultDetail>
       testID="results-list"
@@ -54,7 +71,14 @@ function ResultsList({ header }: { header: React.ReactElement }) {
       header={header}
       separator={false}
       renderItem={({ item, index }) => (
-        <View style={[styles.card, index === 0 && styles.first, index === list.items.length - 1 && styles.last, index > 0 && styles.divider]}>
+        <View
+          style={[
+            styles.card,
+            index === 0 && styles.first,
+            index === list.items.length - 1 && styles.last,
+            index > 0 && styles.divider,
+          ]}
+        >
           <ResultRow result={item} />
         </View>
       )}
@@ -66,14 +90,22 @@ function ResultsList({ header }: { header: React.ReactElement }) {
 function HistoryList({ header }: { header: React.ReactElement }) {
   const { t } = useTranslation();
   const load = useCallback((page: number) => fetchHistory(page), []);
-  const list = usePages<HistoryItem, Awaited<ReturnType<typeof fetchHistory>>>(load, "history", idOf);
+  const list = usePages<HistoryItem, Awaited<ReturnType<typeof fetchHistory>>>(
+    load,
+    "history",
+    idOf,
+  );
   return (
     <PagedList<HistoryItem>
       testID="history-list"
       list={list}
       keyOf={idOf}
       header={header}
-      renderItem={({ item }) => <HistoryRow item={item} now={serverNow()} />}
+      renderItem={({ item, index }) => (
+        <Enter index={index}>
+          <HistoryRow item={item} now={serverNow()} />
+        </Enter>
+      )}
       empty={<EmptyNote text={t("results:empty.history")} />}
     />
   );
@@ -82,8 +114,22 @@ function HistoryList({ header }: { header: React.ReactElement }) {
 const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.canvas },
   titleBlock: { gap: space.xs },
-  card: { backgroundColor: colors.surface, borderLeftWidth: 1, borderRightWidth: 1, borderColor: colors.line, paddingHorizontal: space.md },
-  first: { borderTopWidth: 1, borderTopLeftRadius: radius.card, borderTopRightRadius: radius.card },
-  last: { borderBottomWidth: 1, borderBottomLeftRadius: radius.card, borderBottomRightRadius: radius.card },
+  card: {
+    backgroundColor: colors.surface,
+    borderLeftWidth: 1,
+    borderRightWidth: 1,
+    borderColor: colors.line,
+    paddingHorizontal: space.md,
+  },
+  first: {
+    borderTopWidth: 1,
+    borderTopLeftRadius: radius.card,
+    borderTopRightRadius: radius.card,
+  },
+  last: {
+    borderBottomWidth: 1,
+    borderBottomLeftRadius: radius.card,
+    borderBottomRightRadius: radius.card,
+  },
   divider: { borderTopWidth: 1, borderTopColor: colors.line },
 });
