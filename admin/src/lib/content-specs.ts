@@ -1,6 +1,7 @@
 import { CONTENT_LANGUAGES, DIFFICULTIES } from "@/types/content";
 import { ACCESS_TYPES, EXAM_STATUSES, EXAM_TYPES } from "@/types/exams";
 import { ATTEMPT_STATUSES } from "@/types/attempts";
+import { SMS_PURPOSES, SMS_STATUSES } from "@/types/sms-usage";
 import { AUDIT_ACTIONS, AUDIT_ENTITY_TYPES } from "@/types/audit";
 import { AUDIENCES, CONTACT_STATUSES } from "@/types/cms";
 import { PACKAGE_STATUSES } from "@/types/packages";
@@ -173,4 +174,19 @@ export const AUDIT_LIST: ListSpec = {
   filters: { action: AUDIT_ACTIONS, entity_type: AUDIT_ENTITY_TYPES, entity_id: "id", actor: "id" },
   orderings: ["created_at"],
   defaultOrdering: "-created_at",
+};
+
+/** SMS usage log (apps/verification/usage_api.py): newest first. Search: masked number, the
+ * gateway's answer or a user ID. The day filters are Asia/Dhaka calendar days. */
+export const SMS_LOG_LIST: ListSpec = {
+  filters: { purpose: SMS_PURPOSES, status: SMS_STATUSES, date_from: "date", date_to: "date" },
+  orderings: ["id", "created_at", "parts", "cost"],
+  defaultOrdering: "-created_at",
+};
+
+/** The SMS recharge ledger (apps/verification/usage_api.py): newest payment first; paged only. */
+export const SMS_RECHARGE_LIST: ListSpec = {
+  filters: {},
+  orderings: ["paid_on"],
+  defaultOrdering: "-paid_on",
 };

@@ -6,7 +6,7 @@ from apps.core.phone import mask_mobile
 from apps.verification.models import OtpPurpose
 from apps.verification.services import issue_otp
 
-from .services import active_student_exists
+from .services import active_student_id
 
 logger = logging.getLogger(__name__)
 
@@ -22,10 +22,17 @@ def deliver_password_reset_otp(
     and headers reveal nothing about whether an account exists. Unknown numbers leave
     no record and receive no SMS.
     """
-    if not active_student_exists(mobile_number):
+    user_id = active_student_id(mobile_number)
+    if user_id is None:
         logger.info(
             "Password reset code not issued (no eligible account) to=%s", mask_mobile(mobile_number)
         )
         return "skipped"
-    issue_otp(mobile_number, OtpPurpose.PASSWORD_RESET, language=language, request_ip=request_ip)
+    issue_otp(
+        mobile_number,
+        OtpPurpose.PASSWORD_RESET,
+        language=language,
+        request_ip=request_ip,
+        user_id=user_id,
+    )
     return "issued"

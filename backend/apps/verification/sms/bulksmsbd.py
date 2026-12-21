@@ -64,7 +64,7 @@ class BulkSmsBdProvider(SmsProvider):
         code = str(body.get("response_code", "")).strip()
         if code == SUCCESS_CODE:
             message_id = str(body.get("message_id") or f"bulksmsbd-{SUCCESS_CODE}")
-            return SmsResult(provider=self.name, message_id=message_id)
+            return SmsResult(provider=self.name, message_id=message_id, response_code=code)
 
         meaning = RESPONSE_MEANINGS.get(code, "unknown response")
         if code in RETRYABLE_CODES or not code:

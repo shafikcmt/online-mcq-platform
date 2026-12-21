@@ -9,6 +9,7 @@ Security rules enforced here, not only in the UI:
 
 import ipaddress
 import re
+from decimal import Decimal, InvalidOperation
 from urllib.parse import urlsplit
 
 from django.conf import settings
@@ -21,9 +22,9 @@ from apps.audit import services as audit
 from apps.audit.services import AuditContext
 from apps.core.secret_box import encrypt_secret, last_four
 
-from .models import SmsGatewaySettings, SmsNumberFormat
-from .sms.base import get_sms_provider
+from .models import DEFAULT_RATE_PER_PART, SmsGatewaySettings, SmsNumberFormat, SmsPurpose
 from .sms.http_gateway import PLACEHOLDERS
+from .sms.usage import send_logged
 
 TEST_SMS_PER_HOUR = 5
 TEST_MESSAGE = "MCQ platform: SMS gateway test. Connection is working."
@@ -94,7 +95,35 @@ def _validate_codes(codes, label: str) -> None:
             raise ValidationError(f"{label} must contain numeric codes only.")
 
 
+RATE_MAX = Decimal("100")
+RATE_PLACES = Decimal("0.0001")
+
+
+def clean_rate(value) -> Decimal:
+    """The per-part rate as a Decimal: 0 to 100, at most four decimal places."""
+    try:
+        rate = Decimal(str(value).strip())
+    except (InvalidOperation, ValueError):
+        raise ValidationError("SMS rate per part must be a number.") from None
+    if not rate.is_finite() or rate < 0 or rate > RATE_MAX:
+        raise ValidationError("SMS rate per part must be between 0 and 100 taka.")
+    if rate != rate.quantize(RATE_PLACES):
+        raise ValidationError("SMS rate per part can have at most 4 decimal places.")
+    return rate
+
+
+def _money_text(value) -> str:
+    """0.3500 -> '0.35' (at least two decimals, no trailing zeros beyond that)."""
+    text = f"{Decimal(value):f}"
+    whole, _dot, frac = text.partition(".")
+    return f"{whole}.{(frac.rstrip('0') or '0').ljust(2, '0')}"
+
+
 def validate(data: dict) -> None:
+    if "rate_per_part" in data:
+        clean_rate(data["rate_per_part"])
+    if "balance_url" in data and data["balance_url"]:
+        _validate_url(data["balance_url"])
     if "api_url" in data:
         _validate_url(data["api_url"])
     if "sender_id" in data and data["sender_id"] and not _SENDER.match(data["sender_id"]):
@@ -122,6 +151,8 @@ def _current(row) -> dict:
             "code_field": "response_code",
             "api_key_hint": "",
             "has_api_key": False,
+            "rate_per_part": _money_text(DEFAULT_RATE_PER_PART),
+            "balance_url": "",
         }
     return {
         "enabled": row.enabled,
@@ -134,6 +165,8 @@ def _current(row) -> dict:
         "code_field": row.code_field,
         "api_key_hint": row.api_key_hint,
         "has_api_key": bool(row.api_key_encrypted),
+        "rate_per_part": _money_text(row.rate_per_part),
+        "balance_url": row.balance_url,
     }
 
 
@@ -157,6 +190,8 @@ EDITABLE = (
     "success_codes",
     "retry_codes",
     "code_field",
+    "rate_per_part",
+    "balance_url",
 )
 
 
@@ -193,7 +228,7 @@ def update_gateway(data: dict, *, api_key, clear_api_key: bool, ctx: AuditContex
         key_change = "replaced"
 
     for field, value in data.items():
-        setattr(row, field, value)
+        setattr(row, field, clean_rate(value) if field == "rate_per_part" else value)
     if row.enabled and not (row.api_url and row.sender_id and row.api_key_encrypted):
         raise ValidationError("To enable the gateway, set the URL, sender ID and API key first.")
     row.full_clean(exclude=["id"], validate_unique=False, validate_constraints=False)
@@ -232,7 +267,7 @@ def send_test(phone_e164: str, *, admin_id: int, ctx: AuditContext) -> dict:
     if count > TEST_SMS_PER_HOUR:
         return {"ok": False, "reason": "Test SMS limit reached (5 per hour). Try later."}
     try:
-        result = get_sms_provider().send(phone_e164, TEST_MESSAGE)
+        result = send_logged(phone_e164, TEST_MESSAGE, purpose=SmsPurpose.TEST, user_id=admin_id)
     except Exception as exc:  # noqa: BLE001 — provider errors carry no secrets by design
         reason = str(exc) or type(exc).__name__
         _audit_test(ctx, sent=False)
