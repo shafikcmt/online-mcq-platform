@@ -1,5 +1,9 @@
 # Online MCQ Platform - Claude Code Instructions
 
+## Project History / Handoff
+Before starting any work in a new session, read `docs/PROJECT_HISTORY.md`. It summarizes what has been built,
+the release history, the current state, the working agreement with the owner and the open items.
+
 ## Project Goal
 Build a production-oriented Online MCQ Examination Platform.
 
